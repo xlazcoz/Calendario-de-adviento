@@ -320,7 +320,7 @@
       <div class="overlay" id="inicio">
         <div class="overlay__heart" aria-hidden="true">♥</div>
         <p class="overlay__title">20 segundos</p>
-        <p class="overlay__text">Toca todos los corazones que puedas. Cada uno es un beso guardado para el día 4.</p>
+        <p class="overlay__text">Toca todos los corazones que puedas. Cada uno es un beso guardado para el día 4... y ojo, que caen cada vez más rápido.</p>
         <button class="btn" id="empezar" type="button">Empezar a atrapar</button>
       </div>
 
@@ -352,6 +352,7 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const DURACION = 20;
       const COLORES = ["#641026", "#7d1a33", "#9c3450", "#b4516b", "#c9a25f", "#d9b471"];
+      const ACELERACION = reduceMotion ? 0.5 : 1;
 
       let W = 0;
       let H = 0;
@@ -435,6 +436,12 @@
         ctx.restore();
       }
 
+      // 1 al principio de la partida, ~3.4 al final: la caída se acelera sola.
+      function factorCaida() {
+        const t = Math.min(elapsed, DURACION) / DURACION;
+        return 1 + t * 1.1 + t * t * 2.3 * ACELERACION;
+      }
+
       function spawnHeart() {
         if (W < 30 || H < 30) return;
 
@@ -444,8 +451,8 @@
         hearts.push({
           x: margin + Math.random() * Math.max(1, W - margin * 2),
           y: -size * 1.7,
-          vx: (Math.random() - 0.5) * 28,
-          vy: 64 + Math.random() * 54 + Math.min(elapsed * 2.1, 44),
+          vx: (Math.random() - 0.5) * (26 + elapsed * 3.2),
+          vy: (56 + Math.random() * 46) * factorCaida(),
           size,
           rot: (Math.random() - 0.5) * 0.8,
           vr: (Math.random() - 0.5) * 1.15,
@@ -553,12 +560,16 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0 && left > 0.25) {
           spawnHeart();
-          const base = Math.max(0.34, 0.64 - elapsed * 0.013);
-          spawnTimer = base + Math.random() * 0.16;
+          const base = Math.max(0.26, 0.62 - elapsed * 0.019);
+          spawnTimer = base + Math.random() * 0.15;
         }
+
+        const t = Math.min(elapsed, DURACION) / DURACION;
+        const gravedad = (30 + 175 * t) * ACELERACION;
 
         for (let i = hearts.length - 1; i >= 0; i -= 1) {
           const heart = hearts[i];
+          heart.vy += gravedad * dt;
           heart.y += heart.vy * dt;
           heart.x += heart.vx * dt + Math.sin(time * 1.7 + heart.phase) * 11 * dt;
           heart.rot += heart.vr * dt;
