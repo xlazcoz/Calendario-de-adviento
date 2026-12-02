@@ -351,9 +351,9 @@
       ]);
     } else {
       message = pick([
-        `Aún no toca, mi amor. Vuelve el día ${day.dia} de diciembre.`,
+        `Aún no toca. Vuelve el día ${day.dia} de diciembre.`,
         `Paciencia… esta casilla se abre el día ${day.dia}. Te espero.`,
-        `Todavía no, cariño. El día ${day.dia} nos está esperando.`,
+        `Todavía no. El día ${day.dia} nos está esperando.`,
       ]);
     }
 
