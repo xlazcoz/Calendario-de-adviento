@@ -64,7 +64,7 @@
       display: flex;
       flex: none;
       align-items: flex-end;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 10px;
     }
 
@@ -298,10 +298,6 @@
 <body>
   <main class="app">
     <header class="top">
-      <div>
-        <p class="kicker">Día 02 · Minijuego</p>
-        <h1>Atrapa <em>corazones</em></h1>
-      </div>
       <div class="hud">
         <div class="chip">
           <span>Tiempo</span>
@@ -320,7 +316,7 @@
       <div class="overlay" id="inicio">
         <div class="overlay__heart" aria-hidden="true">♥</div>
         <p class="overlay__title">30 segundos</p>
-        <p class="overlay__text">Toca todos los corazones que puedas. Cada uno es un beso guardado para el día 4... y ojo, que caen cada vez más rápido.</p>
+        <p class="overlay__text">Ojo: caen cada vez más rápido. No les pierdas el ritmo.</p>
         <button class="btn" id="empezar" type="button">Empezar a atrapar</button>
       </div>
 

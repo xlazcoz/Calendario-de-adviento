@@ -30,7 +30,6 @@
     progressBar: document.getElementById("progressBar"),
     progressFill: document.getElementById("progressFill"),
     status: document.getElementById("status"),
-    hint: document.getElementById("hint"),
     toast: document.getElementById("toast"),
     toastText: document.getElementById("toastText"),
     modal: document.getElementById("modal"),
@@ -271,33 +270,22 @@
   function updateChrome() {
     updateProgress();
 
-    if (els.hint) {
-      if (isPreview) {
-        els.hint.hidden = false;
-        els.hint.textContent =
-          "Modo prueba activo: puedes abrir las 24 casillas sin esperar a diciembre.";
-      } else if (!isDecember) {
-        els.hint.hidden = false;
-        els.hint.textContent = `El calendario se abre el 1 de diciembre de ${new Date().getFullYear()}. Te espero aquí.`;
-      } else if (unlockedThrough >= TOTAL_DAYS) {
-        els.hint.hidden = false;
-        els.hint.textContent = "Ya están todas abiertas. Feliz Navidad, mi amor.";
-      } else {
-        els.hint.hidden = false;
-        els.hint.textContent = "Cada día se abre una casilla nueva. Vuelve mañana por la siguiente.";
-      }
-    }
-
     if (!els.status) return;
 
     if (isPreview) {
-      els.status.textContent = "Vista previa: todas las casillas están desbloqueadas.";
-    } else if (!isDecember) {
-      els.status.textContent = "Aún no es diciembre. El calendario permanece cerrado.";
-    } else if (now.getDate() > TOTAL_DAYS) {
-      els.status.textContent = "Diciembre ya casi termina, pero las casillas siguen aquí para ti.";
+      // El distintivo flotante de "Modo prueba" ya avisa de esto.
+      els.status.hidden = true;
+      return;
+    }
+
+    els.status.hidden = false;
+
+    if (!isDecember) {
+      els.status.textContent = "El calendario se abre el 1 de diciembre.";
+    } else if (unlockedThrough >= TOTAL_DAYS) {
+      els.status.textContent = "Ya están todas las casillas abiertas. Feliz Navidad.";
     } else {
-      els.status.textContent = `Hoy es ${now.getDate()} de diciembre: la casilla de hoy ya está lista.`;
+      els.status.textContent = "La casilla de hoy ya está lista.";
     }
   }
 
@@ -310,8 +298,6 @@
       els.status.textContent =
         "No pudimos cargar dias.json. Si abriste el archivo directamente, usa un servidor local (por ejemplo: python -m http.server) o publica el calendario en GitHub Pages.";
     }
-
-    if (els.hint) els.hint.hidden = true;
   }
 
   /* ---------- Apertura y avisos ---------- */

@@ -19,7 +19,7 @@
     "dia": 3,
     "titulo": "Boletín de noticias",
     "tipo": "canvas",
-    "mensaje": "Última hora en el informativo de diciembre:",
+    "mensaje": "Acaba de llegar a la redacción:",
     "recurso": "canvas/dia-03.html"
   },
   {
@@ -33,28 +33,28 @@
     "dia": 5,
     "titulo": "Ruleta de planes",
     "tipo": "canvas",
-    "mensaje": "Hoy manda el azar. Gira la ruleta y hacemos lo que salga sin quejas:",
+    "mensaje": "Hoy manda el azar. Lo que salga, lo hacemos sin quejas:",
     "recurso": "canvas/dia-05.html"
   },
   {
     "dia": 6,
     "titulo": "Ticket de cine VIP",
     "tipo": "canvas",
-    "mensaje": "Válido para hoy por la noche. Guárdalo bien, que hoy mandas tú. Elije la peli y la descargo en netflix para poder verla juntos.",
+    "mensaje": "Válido para hoy por la noche. Guárdalo bien, que hoy mandas tú. Elige la peli y la descargo en Netflix para poder verla juntos.",
     "recurso": "canvas/dia-06.html"
   },
   {
     "dia": 7,
     "titulo": "Sesión de fotos en el pueblo",
     "tipo": "texto",
-    "mensaje": "Misión de hoy: Sesión de fotos improvisada por el pueblo.\n\nTenemos que sacar sí o sí:\n• 1 foto aesthetic\n• 1 foto haciendo el tonto\n• 1 selfie abrazados\n• 1 foto robada sin que el otro se dé cuenta.",
+    "mensaje": "Tenemos que sacar sí o sí:\n• 1 foto aesthetic\n• 1 foto haciendo el tonto\n• 1 selfie abrazados\n• 1 foto robada sin que el otro se dé cuenta.",
     "recurso": null
   },
   {
     "dia": 8,
     "titulo": "Vuelta a la realidad",
     "tipo": "imagen",
-    "mensaje": "Se acabó lo bueno por ahora... Vuelta a la realidad después de unos días increíbles. Gracias por este puente.",
+    "mensaje": "Se acabó lo bueno por ahora... Gracias por estos días increíbles.",
     "recurso": "assets/perro-triste.jpg"
   },
   {
@@ -75,7 +75,7 @@
     "dia": 11,
     "titulo": "Once de diciembre",
     "tipo": "texto",
-    "mensaje": "11 de diciembre. Es un día normal cualquiera en el calendario, de esos en los que no pasa nada especial. Pero desde que estás tú, hasta las cosas más simples tienen otro color. Me encanta saber que, aunque hoy estemos cada uno a lo suyo, estás ahí.",
+    "mensaje": "Es un día normal cualquiera en el calendario, de esos en los que no pasa nada especial. Pero desde que estás tú, hasta las cosas más simples tienen otro color. Me encanta saber que, aunque hoy estemos cada uno a lo suyo, estás ahí.",
     "recurso": null,
     "maquina": true,
     "maquinaMs": 44
@@ -84,7 +84,7 @@
     "dia": 12,
     "titulo": "Teletransporte de emergencia",
     "tipo": "canvas",
-    "mensaje": "Distancia actual: 1 hora de coche (3 en bus). Pulsa el botón para activar el teletransporte de emergencia.",
+    "mensaje": "Hoy: 1 hora de coche (3 en bus). Pulsa el botón para activarlo.",
     "recurso": "canvas/dia-12.html"
   },
   {
@@ -120,7 +120,7 @@
     "dia": 17,
     "titulo": "Próximo destino: ITALIA",
     "tipo": "imagen",
-    "mensaje": "Este diciembre no pasamos las Navidades juntos, pero apunta este sitio en nuestra lista de pendientes. Próximo gran objetivo juntos: ITALIA.",
+    "mensaje": "Este diciembre no pasamos las Navidades juntos, pero apunta este sitio en nuestra lista de pendientes.",
     "recurso": "assets/italia.png"
   },
   {
@@ -163,7 +163,7 @@
     "dia": 23,
     "titulo": "Buzón de planes",
     "tipo": "canvas",
-    "mensaje": "Como mañana es el último día del calendario, hoy te toca pedir a ti. Escribe aquí un plan que quieras hacer sí o sí en enero o algo que desees o quieras mucho:",
+    "mensaje": "Como mañana es el último día del calendario, hoy te toca pedir a ti.",
     "recurso": "canvas/dia-23.html"
   },
   {

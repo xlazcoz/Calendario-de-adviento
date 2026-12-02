@@ -606,17 +606,6 @@ button {
   color: #f3c9b0;
 }
 
-.calendar__hint {
-  margin: 0.55rem auto 0;
-  max-width: 34rem;
-  text-align: center;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: rgba(236, 210, 155, 0.6);
-}
-
 /* ---------- Aviso flotante ---------- */
 
 .toast {
