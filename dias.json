@@ -46,9 +46,9 @@
   {
     "dia": 7,
     "titulo": "Sesión de fotos en el pueblo",
-    "tipo": "texto",
-    "mensaje": "Tenemos que sacar sí o sí:\n• 1 foto aesthetic\n• 1 foto haciendo el tonto\n• 1 selfie abrazados\n• 1 foto robada sin que el otro se dé cuenta.",
-    "recurso": null
+    "tipo": "canvas",
+    "mensaje": "Misión de hoy: Antes de volver mañana, tenemos que conseguir estos 4 recuerdos sí o sí:",
+    "recurso": "canvas/dia-07.html"
   },
   {
     "dia": 8,

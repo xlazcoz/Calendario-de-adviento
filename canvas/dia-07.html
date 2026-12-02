@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 7 · Checklist de la sesión de fotos</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fdf8ee;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-deep: #4a0a19;
+      --gold: #c9a25f;
+      --gold-soft: #e4c98d;
+      --gold-light: #ecd29b;
+      --gold-deep: #9c7736;
+      --ink: #3c2029;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(10px, 2.4vh, 20px) clamp(10px, 3.2vw, 24px);
+      background:
+        radial-gradient(120% 90% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 70% at 50% 115%, rgba(201, 162, 95, 0.22), transparent 65%),
+        var(--cream);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Tarjeta de misión: doble marco, vino por fuera y oro fino por dentro */
+
+    .mission {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      max-height: 100%;
+      padding: 4px;
+      border: 1px solid rgba(100, 16, 38, 0.6);
+      background: var(--paper);
+      box-shadow:
+        0 24px 50px -34px rgba(64, 12, 26, 0.8),
+        0 2px 0 rgba(201, 162, 95, 0.3);
+    }
+
+    .mission__inner {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(14px, 3vw, 22px) clamp(13px, 3.6vw, 24px) clamp(13px, 2.8vw, 20px);
+      border: 1px solid var(--gold);
+      background:
+        radial-gradient(rgba(201, 162, 95, 0.16) 0.7px, transparent 0.7px) 0 0 / 7px 7px,
+        linear-gradient(180deg, rgba(255, 253, 247, 0.6), rgba(251, 244, 232, 0.2)),
+        var(--paper);
+      scrollbar-width: thin;
+    }
+
+    .mission__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: clamp(8px, 1.8vh, 12px);
+      border-bottom: 1px solid rgba(100, 16, 38, 0.26);
+    }
+
+    .mission__kicker {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.5rem, 1.7vw, 0.6rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--wine);
+    }
+
+    .mission__kicker span {
+      display: block;
+      margin-top: 0.35em;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    .mission__stamp {
+      display: grid;
+      place-items: center;
+      width: clamp(38px, 10vw, 46px);
+      height: clamp(38px, 10vw, 46px);
+      flex: none;
+      margin-left: auto;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      background: rgba(255, 253, 247, 0.7);
+      font-size: clamp(0.72rem, 2.4vw, 0.86rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--wine-2);
+      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .mission.is-complete .mission__stamp {
+      border-color: var(--wine);
+      background: var(--wine);
+      color: var(--gold-light);
+    }
+
+    .mission__hint {
+      margin: clamp(8px, 1.6vh, 11px) 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.54rem, 1.8vw, 0.64rem);
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    /* Lista comprobable */
+
+    .checklist {
+      display: grid;
+      gap: clamp(6px, 1.3vh, 9px);
+      margin: clamp(9px, 1.8vh, 13px) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: clamp(9px, 2.6vw, 13px);
+      width: 100%;
+      margin: 0;
+      padding: clamp(8px, 1.7vh, 11px) clamp(8px, 2.4vw, 12px);
+      border: 1px solid rgba(201, 162, 95, 0.5);
+      border-radius: 3px;
+      background: rgba(255, 253, 247, 0.55);
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.15s ease;
+    }
+
+    .task:hover {
+      border-color: var(--gold);
+      background: rgba(255, 253, 247, 0.9);
+    }
+
+    .task:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .task:active {
+      transform: scale(0.985);
+    }
+
+    .task__num {
+      flex: none;
+      width: 1.7em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.5rem, 1.6vw, 0.58rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(100, 16, 38, 0.42);
+      transition: color 0.3s ease;
+    }
+
+    .task__box {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(23px, 6vw, 27px);
+      height: clamp(23px, 6vw, 27px);
+      flex: none;
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      background: rgba(255, 253, 247, 0.8);
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease;
+    }
+
+    .task__box::after {
+      content: "";
+      width: 42%;
+      height: 24%;
+      border-left: 2px solid var(--gold-light);
+      border-bottom: 2px solid var(--gold-light);
+      opacity: 0;
+      transform: rotate(-45deg) translate(1px, -1px) scale(0.6);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .task__text {
+      font-size: clamp(0.86rem, 2.7vw, 1rem);
+      line-height: 1.35;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .task__text b {
+      font-weight: 700;
+      color: var(--wine);
+      transition: color 0.3s ease;
+    }
+
+    .task.is-done {
+      border-color: rgba(201, 162, 95, 0.9);
+      background: linear-gradient(90deg, rgba(228, 201, 141, 0.3), rgba(255, 253, 247, 0.35));
+    }
+
+    .task.is-done .task__box {
+      border-color: var(--wine);
+      background: var(--wine);
+    }
+
+    .task.is-done .task__box::after {
+      opacity: 1;
+      transform: rotate(-45deg) translate(1px, -1px) scale(1);
+    }
+
+    .task.is-done .task__num {
+      color: var(--gold-deep, #9c7736);
+    }
+
+    .task.is-done .task__text {
+      color: rgba(60, 32, 41, 0.6);
+      text-decoration: line-through;
+      text-decoration-color: rgba(201, 162, 95, 0.85);
+      text-decoration-thickness: 1px;
+    }
+
+    .task.is-done .task__text b {
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .task.is-done .task__box {
+        animation: pop 0.32s ease;
+      }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Mensaje de misión completada */
+
+    .done {
+      display: grid;
+      grid-template-rows: 0fr;
+      margin-top: 0;
+      opacity: 0;
+      transition:
+        grid-template-rows 0.45s cubic-bezier(0.2, 0.9, 0.25, 1),
+        opacity 0.35s ease,
+        margin-top 0.45s ease;
+    }
+
+    .done__inner {
+      overflow: hidden;
+    }
+
+    .done__card {
+      margin-top: clamp(9px, 1.8vh, 14px);
+      padding: clamp(9px, 1.8vh, 13px) clamp(10px, 3vw, 15px);
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      background:
+        linear-gradient(180deg, rgba(228, 201, 141, 0.28), rgba(255, 253, 247, 0.4)),
+        var(--paper);
+      text-align: center;
+    }
+
+    .done__rule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.5em;
+      color: var(--gold);
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+
+    .done__rule::before,
+    .done__rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(201, 162, 95, 0.7);
+    }
+
+    .done__text {
+      margin: 0;
+      font-size: clamp(0.84rem, 2.6vw, 0.98rem);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--wine);
+      text-wrap: balance;
+    }
+
+    .done__sign {
+      margin: 0.45em 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.5vw, 0.56rem);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .mission.is-complete .done {
+      grid-template-rows: 1fr;
+      margin-top: 0;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .mission.is-complete .done__card {
+        animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-height: 430px) {
+      .mission__inner {
+        padding-top: 10px;
+        padding-bottom: 9px;
+      }
+
+      .mission__head {
+        padding-bottom: 6px;
+      }
+
+      .mission__hint {
+        display: none;
+      }
+
+      .checklist {
+        gap: 5px;
+        margin-top: 7px;
+      }
+
+      .task {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .done__sign {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="mission" id="mission" aria-labelledby="missionKicker">
+    <div class="mission__inner">
+      <header class="mission__head">
+        <p class="mission__kicker" id="missionKicker">
+          Misión · carrete del pueblo
+          <span>Checklist de la sesión</span>
+        </p>
+        <div class="mission__stamp" aria-hidden="true"><span id="stampCount">0/4</span></div>
+      </header>
+
+      <p class="mission__hint" id="hint">Toca cada recuerdo cuando lo tengáis hecho</p>
+
+      <ul class="checklist" id="checklist">
+        <li>
+          <button class="task" type="button" aria-pressed="false" data-index="0">
+            <span class="task__num" aria-hidden="true">01</span>
+            <span class="task__box" aria-hidden="true"></span>
+            <span class="task__text">1 foto <b>aesthetic</b></span>
+          </button>
+        </li>
+        <li>
+          <button class="task" type="button" aria-pressed="false" data-index="1">
+            <span class="task__num" aria-hidden="true">02</span>
+            <span class="task__box" aria-hidden="true"></span>
+            <span class="task__text">1 foto <b>haciendo el tonto</b></span>
+          </button>
+        </li>
+        <li>
+          <button class="task" type="button" aria-pressed="false" data-index="2">
+            <span class="task__num" aria-hidden="true">03</span>
+            <span class="task__box" aria-hidden="true"></span>
+            <span class="task__text">1 <b>selfie abrazados</b></span>
+          </button>
+        </li>
+        <li>
+          <button class="task" type="button" aria-pressed="false" data-index="3">
+            <span class="task__num" aria-hidden="true">04</span>
+            <span class="task__box" aria-hidden="true"></span>
+            <span class="task__text">1 foto <b>robada</b> sin que el otro se dé cuenta</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="done" id="done" aria-hidden="true">
+        <div class="done__inner">
+          <div class="done__card" role="status" aria-live="polite">
+            <div class="done__rule" aria-hidden="true"><span>✦</span></div>
+            <p class="done__text">¡Misión completada! Fotos listas para el recuerdo.</p>
+            <p class="done__sign">4 de 4 · carrete completo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "calendario-adviento-dia-07";
+      const TOTAL = 4;
+
+      const mission = document.getElementById("mission");
+      const tasks = Array.from(document.querySelectorAll(".task"));
+      const stamp = document.getElementById("stampCount");
+      const done = document.getElementById("done");
+      const hint = document.getElementById("hint");
+
+      let state = [false, false, false, false];
+
+      function readSaved() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const saved = JSON.parse(raw);
+          if (!Array.isArray(saved) || saved.length !== TOTAL) return null;
+          return saved.map(Boolean);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function save() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          /* Sin almacenamiento: la checklist funciona igual en esta visita. */
+        }
+      }
+
+      function render(animate) {
+        let count = 0;
+
+        tasks.forEach((task, index) => {
+          const isDone = state[index];
+          task.classList.toggle("is-done", isDone);
+          task.setAttribute("aria-pressed", String(isDone));
+          if (isDone) count += 1;
+
+          if (animate && isDone) {
+            task.querySelector(".task__box").style.animation = "none";
+            void task.offsetWidth;
+            task.querySelector(".task__box").style.animation = "";
+          }
+        });
+
+        const complete = count === TOTAL;
+        stamp.textContent = `${count}/${TOTAL}`;
+        mission.classList.toggle("is-complete", complete);
+        done.setAttribute("aria-hidden", String(!complete));
+        hint.textContent = complete
+          ? "Carrete completado · podéis volver a tocar para desmarcar"
+          : "Toca cada recuerdo cuando lo tengáis hecho";
+      }
+
+      const saved = readSaved();
+      if (saved) state = saved;
+      render(false);
+
+      tasks.forEach((task) => {
+        task.addEventListener("click", () => {
+          const index = Number(task.dataset.index);
+          state[index] = !state[index];
+          save();
+          render(true);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
