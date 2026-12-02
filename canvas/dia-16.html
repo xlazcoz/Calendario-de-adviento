@@ -25,6 +25,9 @@
     body {
       height: 100%;
       margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
     }
 
     body {
@@ -93,6 +96,7 @@
       flex: 1;
       min-height: 0;
       place-items: center;
+      touch-action: none;
     }
 
     #puzle {
@@ -104,7 +108,7 @@
         0 22px 42px -32px rgba(100, 16, 38, 0.7),
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
       cursor: pointer;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     #puzle:focus-visible {
@@ -591,6 +595,19 @@
       });
 
       canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+      // El puzle se muestra dentro de un iframe: si no se corta el gesto aquí,
+      // el arrastre sobre las piezas desplaza el panel del calendario.
+      const blockScroll = (event) => {
+        if (event.cancelable) event.preventDefault();
+      };
+
+      ["touchstart", "touchmove"].forEach((type) => {
+        canvas.addEventListener(type, blockScroll, { passive: false });
+        stage.addEventListener(type, blockScroll, { passive: false });
+      });
+
+      document.addEventListener("touchmove", blockScroll, { passive: false });
 
       canvas.addEventListener("keydown", (event) => {
         if (solved || locked) return;
