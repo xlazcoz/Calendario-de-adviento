@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <meta name="color-scheme" content="light" />
+  <title>Día 18 · Juego de memoria</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --gold: #c9a25f;
+      --gold-2: #efd9a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(130% 95% at 50% -8%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 75% at 50% 116%, rgba(201, 162, 95, 0.26), transparent 64%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .app {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.6vh, 14px);
+      padding: clamp(10px, 2.4vh, 18px) clamp(12px, 4vw, 22px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.35em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.54rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.005em;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 6vw, 30px);
+      margin-top: clamp(6px, 1.2vh, 10px);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.53rem);
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    .hud b {
+      margin-left: 0.3em;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--wine);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      position: relative;
+      width: min(340px, 88vw, 62vh);
+      flex: none;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(6px, 1.7vw, 10px);
+    }
+
+    .card {
+      appearance: none;
+      position: relative;
+      aspect-ratio: 3 / 4;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      perspective: 700px;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline-offset: 4px;
+    }
+
+    .card__inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.85, 0.3, 1);
+      box-shadow: 0 10px 20px -14px rgba(54, 8, 20, 0.85);
+    }
+
+    .card.is-flipped .card__inner,
+    .card.is-matched .card__inner {
+      transform: rotateY(180deg);
+    }
+
+    .card__face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card__back {
+      border: 1px solid var(--gold);
+      background:
+        radial-gradient(circle at 50% 34%, rgba(239, 217, 168, 0.24), transparent 58%),
+        repeating-linear-gradient(45deg, rgba(239, 217, 168, 0.055) 0 2px, transparent 2px 9px),
+        linear-gradient(160deg, #7d1a33 0%, #5c0e22 60%, #4a0a1b 100%);
+      color: var(--gold-2);
+      box-shadow:
+        inset 0 0 0 1px rgba(251, 244, 232, 0.1),
+        inset 0 0 22px rgba(0, 0, 0, 0.22);
+    }
+
+    .card__back::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(201, 162, 95, 0.42);
+      border-radius: 6px;
+    }
+
+    .card__mark {
+      font-size: clamp(1.05rem, 4.2vw, 1.5rem);
+      line-height: 1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .card__front {
+      transform: rotateY(180deg);
+      border: 1px solid rgba(201, 162, 95, 0.9);
+      background:
+        radial-gradient(120% 100% at 30% 0%, #fffdf8, rgba(255, 253, 248, 0) 55%),
+        linear-gradient(160deg, #fffaf0 0%, #f8ecd8 100%);
+      box-shadow: inset 0 0 0 3px rgba(201, 162, 95, 0.12);
+    }
+
+    .card__icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .card__front::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(251, 244, 232, 0.45);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .card.is-matched .card__front {
+      border-color: var(--gold);
+      background:
+        radial-gradient(120% 100% at 30% 0%, #fffdf8, rgba(255, 253, 248, 0) 55%),
+        linear-gradient(160deg, #fffaf0 0%, #f3e1c4 100%);
+      box-shadow:
+        0 0 0 2px rgba(201, 162, 95, 0.35),
+        0 10px 22px -15px rgba(54, 8, 20, 0.8);
+    }
+
+    .card.is-matched .card__icon {
+      animation: pop 0.45s ease;
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--wine);
+    }
+
+    @keyframes pop {
+      50% {
+        transform: scale(1.13);
+      }
+    }
+
+    .hint {
+      margin: 0;
+      flex: none;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.53rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-align: center;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.5);
+    }
+
+    .hint span {
+      color: var(--gold);
+    }
+
+    .result {
+      position: absolute;
+      inset: -8px;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 6px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 42%, rgba(251, 244, 232, 0.98), rgba(251, 244, 232, 0.9));
+      animation: fadeIn 0.35s ease;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .result__card {
+      display: flex;
+      width: 100%;
+      max-width: 292px;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(3px, 0.9vh, 7px);
+      padding: clamp(12px, 3.4vw, 20px) clamp(12px, 4vw, 20px);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      background: linear-gradient(165deg, #fffdf8, #f8ecd8);
+      text-align: center;
+      box-shadow:
+        0 24px 45px -30px rgba(54, 8, 20, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      animation: cardIn 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .result__icon {
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .result__eyebrow {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.42rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .result h2 {
+      margin: 0;
+      font-size: clamp(1.02rem, 4.4vw, 1.32rem);
+      line-height: 1.08;
+      color: var(--wine);
+    }
+
+    .result__msg {
+      margin: 0;
+      font-size: clamp(0.66rem, 2.3vw, 0.78rem);
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--wine-2);
+    }
+
+    .result__stats {
+      display: flex;
+      gap: 18px;
+      margin: 2px 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.44rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    .result__stats b {
+      display: block;
+      margin-bottom: 1px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--wine);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      appearance: none;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 2px;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2ddb0 0%, #e2c184 55%, #c9a25f 100%);
+      color: var(--wine);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.58rem, 2vw, 0.7rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 8px 18px -12px rgba(54, 8, 20, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--wine);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-height: 440px) {
+      .app {
+        gap: 5px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .eyebrow {
+        margin-bottom: 0.2em;
+      }
+
+      .hud {
+        margin-top: 3px;
+      }
+
+      .hint {
+        display: none;
+      }
+
+      .stage {
+        width: min(300px, 86vw, 56vh);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card__inner {
+        transition: none;
+      }
+
+      .card.is-matched .card__icon {
+        animation: none;
+      }
+
+      .result,
+      .result__card {
+        animation: none;
+      }
+
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="eyebrow">Día 18 · Juego de memoria</p>
+      <h1>Encuentra las parejas</h1>
+      <div class="hud">
+        <span>Tiempo <b id="time">0,0 s</b></span>
+        <span>Intentos <b id="moves">0</b></span>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="board" id="board" role="group" aria-label="Cartas de memoria"></div>
+
+      <section class="result" id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+        <div class="result__card">
+          <span class="result__icon" aria-hidden="true">✦</span>
+          <p class="result__eyebrow">Nivel completado</p>
+          <h2 id="resultTitle">¡Parejas encontradas!</h2>
+          <p class="result__msg">Con ganas de que llegue enero</p>
+          <p class="result__stats">
+            <span><b id="finalTime">—</b> tiempo</span>
+            <span><b id="finalMoves">—</b> intentos</span>
+          </p>
+          <button class="btn" id="restart" type="button">Jugar otra vez</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="hint" id="hint">Toca dos cartas para emparejarlas <span>·</span> 3 parejas</p>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PHOTOS = {
+        juntos: { src: "../assets/juntos.jpg", alt: "Nuestro recuerdo juntos" },
+        abrazo: { src: "../assets/abrazo.png", alt: "Un abrazo nuestro" },
+        italia: { src: "../assets/italia.png", alt: "Nuestro viaje pendiente a Italia" }
+      };
+
+      const ICONS = Object.fromEntries(
+        Object.entries(PHOTOS).map(([key, photo]) => [
+          key,
+          `<img class="card__icon" src="${photo.src}" alt="" aria-hidden="true" decoding="async">`
+        ])
+      );
+
+      const board = document.getElementById("board");
+      const timeEl = document.getElementById("time");
+      const movesEl = document.getElementById("moves");
+      const result = document.getElementById("result");
+      const finalTime = document.getElementById("finalTime");
+      const finalMoves = document.getElementById("finalMoves");
+      const restart = document.getElementById("restart");
+      const status = document.getElementById("status");
+      const hint = document.getElementById("hint");
+
+      let first = null;
+      let second = null;
+      let lock = false;
+      let moves = 0;
+      let matched = 0;
+      let startedAt = 0;
+      let elapsed = 0;
+      let timerId = null;
+      let ended = false;
+
+      function formatTime(ms) {
+        return (ms / 1000).toFixed(1).replace(".", ",") + " s";
+      }
+
+      function startTimer() {
+        if (timerId) return;
+        startedAt = performance.now() - elapsed;
+        timerId = window.setInterval(() => {
+          elapsed = performance.now() - startedAt;
+          timeEl.textContent = formatTime(elapsed);
+        }, 100);
+      }
+
+      function stopTimer() {
+        if (!timerId) return;
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+
+      function shuffle(items) {
+        const copy = items.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function build() {
+        stopTimer();
+        board.innerHTML = "";
+        first = null;
+        second = null;
+        lock = false;
+        moves = 0;
+        matched = 0;
+        elapsed = 0;
+        ended = false;
+        result.hidden = true;
+        timeEl.textContent = "0,0 s";
+        movesEl.textContent = "0";
+        hint.innerHTML = 'Toca dos cartas para emparejarlas <span>·</span> 3 parejas';
+        status.textContent = "";
+
+        const deck = shuffle(["juntos", "abrazo", "italia", "juntos", "abrazo", "italia"]);
+        const fragment = document.createDocumentFragment();
+
+        deck.forEach((icon, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "card";
+          card.dataset.icon = icon;
+          card.setAttribute("aria-label", `Carta ${index + 1}, boca abajo`);
+          card.innerHTML = `
+            <span class="card__inner">
+              <span class="card__face card__back" aria-hidden="true"><span class="card__mark">✦</span></span>
+              <span class="card__face card__front" aria-hidden="true">${ICONS[icon]}</span>
+            </span>`;
+          fragment.appendChild(card);
+        });
+
+        board.appendChild(fragment);
+      }
+
+      function flip(card) {
+        card.classList.add("is-flipped");
+        card.disabled = true;
+        card.setAttribute("aria-label", `Carta descubierta: ${PHOTOS[card.dataset.icon].alt}`);
+      }
+
+      function turnover(card) {
+        card.classList.remove("is-flipped");
+        card.disabled = false;
+        card.setAttribute("aria-label", "Carta boca abajo");
+      }
+
+      function checkWin() {
+        if (matched !== 3 || ended) return;
+        ended = true;
+        stopTimer();
+        elapsed = performance.now() - startedAt;
+        timeEl.textContent = formatTime(elapsed);
+        finalTime.textContent = formatTime(elapsed);
+        finalMoves.textContent = String(moves);
+        hint.innerHTML = 'Completado <span>·</span> ¡bien jugado!';
+
+        window.setTimeout(() => {
+          result.hidden = false;
+          restart.focus({ preventScroll: true });
+          status.textContent = `¡Parejas encontradas! Has tardado ${formatTime(elapsed)} en ${moves} intentos.`;
+        }, 620);
+      }
+
+      function onBoardClick(event) {
+        const card = event.target.closest(".card");
+        if (!card || lock || ended || card === first || card.disabled) return;
+
+        flip(card);
+
+        if (!first) {
+          first = card;
+          startTimer();
+          return;
+        }
+
+        second = card;
+        lock = true;
+        moves += 1;
+        movesEl.textContent = String(moves);
+
+        const isPair = first.dataset.icon === second.dataset.icon;
+
+        if (isPair) {
+          const a = first;
+          const b = second;
+          window.setTimeout(() => {
+            a.classList.add("is-matched");
+            b.classList.add("is-matched");
+            matched += 1;
+            first = null;
+            second = null;
+            lock = false;
+            checkWin();
+          }, 400);
+        } else {
+          window.setTimeout(() => {
+            turnover(first);
+            turnover(second);
+            first = null;
+            second = null;
+            lock = false;
+          }, 820);
+        }
+      }
+
+      board.addEventListener("click", onBoardClick);
+      restart.addEventListener("click", () => {
+        build();
+        const firstCard = board.querySelector(".card");
+        if (firstCard) firstCard.focus({ preventScroll: true });
+      });
+
+      build();
+    })();
+  </script>
+</body>
+</html>

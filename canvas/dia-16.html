@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 16 · Puzle de recuerdos</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #e4c98d;
+      --ink: #43222c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(140% 100% at 50% -20%, #fffdf7 0%, rgba(255, 253, 247, 0) 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(201, 162, 95, 0.26), transparent 62%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: radial-gradient(rgba(100, 16, 38, 0.055) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.5vh, 11px);
+      height: 100%;
+      padding: clamp(11px, 2.5vh, 18px) clamp(12px, 4vw, 22px) clamp(10px, 2.2vh, 16px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.55vw, 0.6rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.16rem, 5vw, 1.64rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .stage {
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      place-items: center;
+    }
+
+    #puzle {
+      display: block;
+      border: 1px solid rgba(201, 162, 95, 0.7);
+      border-radius: 10px;
+      background: #3c0a19;
+      box-shadow:
+        0 22px 42px -32px rgba(100, 16, 38, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #puzle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .status {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: clamp(7px, 1.4vh, 10px) clamp(10px, 2.8vw, 14px);
+      border: 1px solid rgba(201, 162, 95, 0.62);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, 0.8);
+      box-shadow: 0 8px 20px -20px rgba(100, 16, 38, 0.7);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .status__copy {
+      min-width: 0;
+    }
+
+    .status__title {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.55rem, 1.9vw, 0.68rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wine-2);
+      transition: color 0.3s ease;
+    }
+
+    .status__moves {
+      margin: 2px 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.43rem, 1.4vw, 0.52rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.48);
+      transition: color 0.3s ease;
+    }
+
+    .status.is-win {
+      border-color: var(--gold);
+      background:
+        radial-gradient(120% 160% at 50% -30%, #82203b 0%, rgba(130, 32, 59, 0) 62%),
+        var(--wine);
+    }
+
+    .status.is-win .status__title {
+      color: var(--gold-2);
+    }
+
+    .status.is-win .status__moves {
+      color: rgba(251, 244, 232, 0.66);
+    }
+
+    .btn {
+      appearance: none;
+      min-height: 40px;
+      flex: none;
+      padding: 0.58rem 0.95rem;
+      border: 1px solid rgba(201, 162, 95, 0.72);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--wine);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.5rem, 1.65vw, 0.6rem);
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(201, 162, 95, 0.13);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .status.is-win .btn {
+      border-color: var(--gold-2);
+      background: var(--gold-2);
+      color: var(--wine);
+    }
+
+    @media (max-height: 430px) {
+      .app {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 5px;
+      }
+
+      .status {
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      .btn {
+        min-height: 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status,
+      .status__title,
+      .status__moves,
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="kicker">Día 16 · Recuerdo del puente</p>
+      <h1>Puzle <em>de recuerdos</em></h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="puzle" aria-label="Puzle deslizante de 3 por 3. Toca una pieza junto al hueco para moverla." tabindex="0"></canvas>
+    </div>
+
+    <div class="status" id="estadoCaja" aria-live="polite">
+      <div class="status__copy">
+        <p class="status__title" id="estado">Toca una pieza junto al hueco</p>
+        <p class="status__moves" id="movimientos">0 movimientos</p>
+      </div>
+      <button class="btn" id="reiniciar" type="button">Reiniciar</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("puzle");
+      const ctx = canvas.getContext("2d");
+      const box = document.getElementById("estadoCaja");
+      const estado = document.getElementById("estado");
+      const movimientos = document.getElementById("movimientos");
+      const btnReiniciar = document.getElementById("reiniciar");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const GRID = 3;
+      const SRC_SIZE = 600;
+      const CELL_SRC = SRC_SIZE / GRID;
+      const DURACION_MOVIMIENTO = reduceMotion ? 1 : 165;
+
+      const source = document.createElement("canvas");
+      source.width = SRC_SIZE;
+      source.height = SRC_SIZE;
+      const sctx = source.getContext("2d");
+
+      const image = new Image();
+      let board = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      let empty = 8;
+      let moves = 0;
+      let solved = false;
+      let locked = false;
+      let moving = null;
+      let W = 0;
+      let H = 0;
+      let last = 0;
+      let hasPhoto = false;
+
+      function rounded(context, x, y, w, h, r) {
+        const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.arcTo(x + w, y, x + w, y + h, radius);
+        context.arcTo(x + w, y + h, x, y + h, radius);
+        context.arcTo(x, y + h, x, y, radius);
+        context.arcTo(x, y, x + w, y, radius);
+        context.closePath();
+      }
+
+      function paintHeart(context, x, y, size, color, rotation, alpha) {
+        context.save();
+        context.translate(x, y);
+        context.rotate(rotation || 0);
+        context.globalAlpha = alpha;
+        context.fillStyle = color;
+        context.beginPath();
+        context.moveTo(0, size * 0.32);
+        context.bezierCurveTo(0, 0, -size * 0.53, 0, -size * 0.53, size * 0.35);
+        context.bezierCurveTo(-size * 0.53, size * 0.68, 0, size * 0.9, 0, size * 1.03);
+        context.bezierCurveTo(0, size * 0.9, size * 0.53, size * 0.68, size * 0.53, size * 0.35);
+        context.bezierCurveTo(size * 0.53, 0, 0, 0, 0, size * 0.32);
+        context.closePath();
+        context.fill();
+        context.restore();
+      }
+
+      function buildFallback() {
+        const gradient = sctx.createLinearGradient(0, 0, SRC_SIZE, SRC_SIZE);
+        gradient.addColorStop(0, "#7d1a33");
+        gradient.addColorStop(0.52, "#5c0f24");
+        gradient.addColorStop(1, "#3d0715");
+        sctx.fillStyle = gradient;
+        sctx.fillRect(0, 0, SRC_SIZE, SRC_SIZE);
+
+        const glow = sctx.createRadialGradient(300, 280, 30, 300, 280, 360);
+        glow.addColorStop(0, "rgba(201, 162, 95, 0.25)");
+        glow.addColorStop(1, "rgba(201, 162, 95, 0)");
+        sctx.fillStyle = glow;
+        sctx.fillRect(0, 0, SRC_SIZE, SRC_SIZE);
+
+        sctx.strokeStyle = "rgba(228, 201, 141, 0.24)";
+        sctx.lineWidth = 2;
+        for (let i = 0; i < 3; i += 1) {
+          sctx.beginPath();
+          sctx.arc(300, 300, 230 - i * 58, 0, Math.PI * 2);
+          sctx.stroke();
+        }
+
+        sctx.textAlign = "center";
+        sctx.textBaseline = "middle";
+        for (let i = 0; i < 8; i += 1) {
+          const col = i % GRID;
+          const row = Math.floor(i / GRID);
+          const x = (col + 0.5) * CELL_SRC;
+          const y = (row + 0.5) * CELL_SRC;
+
+          paintHeart(sctx, x, y - 57, 25, "#c9a25f", (i % 2 ? -0.2 : 0.2), 0.75);
+          sctx.fillStyle = "rgba(248, 236, 216, 0.94)";
+          sctx.font = "700 82px Georgia, 'Times New Roman', serif";
+          sctx.fillText(String(i + 1), x, y + 22);
+          sctx.fillStyle = "rgba(201, 162, 95, 0.55)";
+          sctx.font = "600 15px ui-sans-serif, system-ui, sans-serif";
+          sctx.fillText("RECUERDO", x, y + 77);
+        }
+
+        paintHeart(sctx, 500, 500, 58, "#e4c98d", -0.08, 0.88);
+        paintHeart(sctx, 500, 500, 34, "#7d1a33", -0.08, 0.4);
+      }
+
+      function drawImageCover() {
+        if (!image.naturalWidth || !image.naturalHeight) return;
+
+        const scale = Math.max(SRC_SIZE / image.naturalWidth, SRC_SIZE / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+
+        sctx.clearRect(0, 0, SRC_SIZE, SRC_SIZE);
+        sctx.drawImage(image, (SRC_SIZE - width) / 2, (SRC_SIZE - height) / 2, width, height);
+      }
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const side = Math.max(180, Math.floor(Math.min(rect.width, rect.height) - 4));
+
+        W = side;
+        H = side;
+        canvas.width = Math.max(1, Math.round(side * dpr));
+        canvas.height = Math.max(1, Math.round(side * dpr));
+        canvas.style.width = side + "px";
+        canvas.style.height = side + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        draw();
+      }
+
+      function isSolved() {
+        return board.every((tile, index) => tile === index);
+      }
+
+      function neighbors(position) {
+        const row = Math.floor(position / GRID);
+        const col = position % GRID;
+        const result = [];
+
+        if (row > 0) result.push(position - GRID);
+        if (row < GRID - 1) result.push(position + GRID);
+        if (col > 0) result.push(position - 1);
+        if (col < GRID - 1) result.push(position + 1);
+
+        return result;
+      }
+
+      function shuffle() {
+        board = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        empty = 8;
+        let previous = -1;
+
+        for (let i = 0; i < 240; i += 1) {
+          let options = neighbors(empty).filter((position) => position !== previous);
+          const next = options[Math.floor(Math.random() * options.length)];
+
+          board[empty] = board[next];
+          board[next] = 8;
+          previous = empty;
+          empty = next;
+        }
+
+        if (isSolved()) {
+          shuffle();
+        }
+      }
+
+      function drawTile(sourceX, sourceY, x, y, size, gap) {
+        rounded(ctx, x + gap, y + gap, size - gap * 2, size - gap * 2, 8);
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(
+          source,
+          sourceX,
+          sourceY,
+          CELL_SRC,
+          CELL_SRC,
+          x + gap,
+          y + gap,
+          size - gap * 2,
+          size - gap * 2
+        );
+        ctx.restore();
+
+        rounded(ctx, x + gap, y + gap, size - gap * 2, size - gap * 2, 8);
+        ctx.strokeStyle = "rgba(201, 162, 95, 0.72)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      function drawMovingTile(now) {
+        if (!moving) return;
+
+        const progress = Math.min(1, (now - moving.start) / DURACION_MOVIMIENTO);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const fromX = moving.fromCol * (W / GRID);
+        const fromY = moving.fromRow * (H / GRID);
+        const toX = moving.toCol * (W / GRID);
+        const toY = moving.toRow * (H / GRID);
+        const x = fromX + (toX - fromX) * eased;
+        const y = fromY + (toY - fromY) * eased;
+        const sourceX = (moving.tile % GRID) * CELL_SRC;
+        const sourceY = Math.floor(moving.tile / GRID) * CELL_SRC;
+
+        drawTile(sourceX, sourceY, x, y, W / GRID, 2.4);
+      }
+
+      function draw(now) {
+        if (!W || !H) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (solved) {
+          ctx.drawImage(source, 0, 0, SRC_SIZE, SRC_SIZE, 0, 0, W, H);
+          ctx.strokeStyle = "rgba(201, 162, 95, 0.75)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+          return;
+        }
+
+        const cell = W / GRID;
+        ctx.fillStyle = "#3c0a19";
+        ctx.fillRect(0, 0, W, H);
+
+        for (let position = 0; position < board.length; position += 1) {
+          const tile = board[position];
+          if (tile === 8 || (moving && tile === moving.tile)) continue;
+
+          const row = Math.floor(position / GRID);
+          const col = position % GRID;
+          const sourceX = (tile % GRID) * CELL_SRC;
+          const sourceY = Math.floor(tile / GRID) * CELL_SRC;
+
+          drawTile(sourceX, sourceY, col * cell, row * cell, cell, 2.4);
+        }
+
+        drawMovingTile(now || performance.now());
+      }
+
+      function updateStatus() {
+        movimientos.textContent = moves + (moves === 1 ? " movimiento" : " movimientos");
+
+        if (solved) {
+          estado.textContent = "¡Recuerdo desbloqueado!";
+          box.classList.add("is-win");
+          btnReiniciar.textContent = "Volver a jugar";
+        } else {
+          estado.textContent = "Toca una pieza junto al hueco";
+          box.classList.remove("is-win");
+          btnReiniciar.textContent = "Reiniciar";
+        }
+      }
+
+      function tryMove(position) {
+        if (locked || solved) return;
+
+        const row = Math.floor(position / GRID);
+        const col = position % GRID;
+        const emptyRow = Math.floor(empty / GRID);
+        const emptyCol = empty % GRID;
+
+        if (Math.abs(row - emptyRow) + Math.abs(col - emptyCol) !== 1) return;
+
+        const tile = board[position];
+        if (tile === 8) return;
+
+        moving = {
+          tile,
+          fromRow: row,
+          fromCol: col,
+          toRow: emptyRow,
+          toCol: emptyCol,
+          start: performance.now()
+        };
+
+        board[empty] = tile;
+        board[position] = 8;
+        empty = position;
+        moves += 1;
+        locked = true;
+        updateStatus();
+      }
+
+      function finishMove(now) {
+        if (!moving) return;
+        if (now - moving.start < DURACION_MOVIMIENTO) return;
+
+        moving = null;
+        locked = false;
+
+        if (isSolved()) {
+          solved = true;
+          updateStatus();
+        }
+
+        draw(now);
+      }
+
+      function restart() {
+        solved = false;
+        locked = false;
+        moving = null;
+        moves = 0;
+        shuffle();
+        updateStatus();
+        draw(performance.now());
+        canvas.focus({ preventScroll: true });
+      }
+
+      function loop(now) {
+        if (!last) last = now;
+        last = now;
+
+        if (moving) {
+          finishMove(now);
+        }
+
+        draw(now);
+        window.requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (solved || locked) return;
+        event.preventDefault();
+
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const col = Math.max(0, Math.min(GRID - 1, Math.floor((x / rect.width) * GRID)));
+        const row = Math.max(0, Math.min(GRID - 1, Math.floor((y / rect.height) * GRID)));
+
+        tryMove(row * GRID + col);
+      });
+
+      canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+      canvas.addEventListener("keydown", (event) => {
+        if (solved || locked) return;
+
+        const emptyRow = Math.floor(empty / GRID);
+        const emptyCol = empty % GRID;
+        let target = -1;
+
+        if (event.key === "ArrowUp" && emptyRow > 0) target = empty - GRID;
+        if (event.key === "ArrowDown" && emptyRow < GRID - 1) target = empty + GRID;
+        if (event.key === "ArrowLeft" && emptyCol > 0) target = empty - 1;
+        if (event.key === "ArrowRight" && emptyCol < GRID - 1) target = empty + 1;
+
+        if (target >= 0) {
+          event.preventDefault();
+          tryMove(target);
+        }
+      });
+
+      btnReiniciar.addEventListener("click", restart);
+
+      image.addEventListener("load", () => {
+        hasPhoto = true;
+        drawImageCover();
+        draw(performance.now());
+      });
+
+      image.addEventListener("error", () => {
+        hasPhoto = false;
+        buildFallback();
+        draw(performance.now());
+      });
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      buildFallback();
+      shuffle();
+      updateStatus();
+      resize();
+      window.requestAnimationFrame(loop);
+
+      image.src = "../assets/juntos.jpg";
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <meta name="color-scheme" content="light" />
+  <title>Día 21 · Rasca y gana</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --gold: #c9a25f;
+      --gold-2: #efd9a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(130% 95% at 50% -8%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 75% at 50% 116%, rgba(201, 162, 95, 0.26), transparent 64%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .app {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(9px, 1.8vh, 15px);
+      padding: clamp(10px, 2.4vh, 18px) clamp(12px, 4vw, 22px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.32em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.54rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.06rem, 4.7vw, 1.52rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.005em;
+    }
+
+    .scratch {
+      position: relative;
+      width: min(420px, 94vw);
+      height: clamp(200px, 47vh, 320px);
+      flex: none;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      border-radius: 13px;
+      background: var(--paper);
+      isolation: isolate;
+      box-shadow:
+        0 28px 55px -36px rgba(54, 8, 20, 0.9),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .scratch::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      z-index: 6;
+      border: 1px dashed rgba(100, 16, 38, 0.24);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .prize {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1.3vh, 10px);
+      padding: clamp(18px, 5vw, 30px) clamp(20px, 6vw, 36px);
+      background:
+        radial-gradient(110% 90% at 50% 0%, #fffdf8 0%, rgba(255, 253, 248, 0) 55%),
+        radial-gradient(90% 80% at 50% 110%, rgba(201, 162, 95, 0.22), transparent 62%),
+        linear-gradient(160deg, #fffaf0, #f8ecd8);
+      text-align: center;
+    }
+
+    .prize__tag {
+      padding: 0.24em 0.72em 0.2em;
+      border-radius: 999px;
+      background: var(--wine);
+      color: var(--gold-2);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.46rem, 1.55vw, 0.56rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .prize p {
+      max-width: 27ch;
+      margin: 0;
+      font-size: clamp(0.78rem, 2.9vw, 0.98rem);
+      line-height: 1.5;
+      color: var(--wine);
+      text-wrap: balance;
+    }
+
+    .prize p b {
+      font-weight: 700;
+      color: var(--wine-2);
+      text-decoration: underline;
+      text-decoration-color: rgba(201, 162, 95, 0.8);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .prize__heart {
+      font-size: clamp(0.8rem, 2.6vw, 1rem);
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    #layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #layer.is-gone {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .scratch__hint {
+      position: absolute;
+      bottom: 13px;
+      left: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.42em 0.9em 0.38em;
+      border: 1px solid rgba(239, 217, 168, 0.5);
+      border-radius: 999px;
+      background: rgba(66, 10, 26, 0.9);
+      color: var(--gold-2);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.54rem);
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateX(-50%);
+      box-shadow: 0 6px 16px rgba(54, 8, 20, 0.25);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+
+    .scratch__hint.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+
+    @keyframes breathe {
+      50% {
+        box-shadow: 0 6px 22px rgba(201, 162, 95, 0.38);
+      }
+    }
+
+    .scratch.is-done {
+      border-color: var(--gold);
+      box-shadow:
+        0 0 0 3px rgba(201, 162, 95, 0.22),
+        0 28px 55px -34px rgba(54, 8, 20, 0.9);
+    }
+
+    .scratch.is-done .prize {
+      animation: prizeIn 0.6s cubic-bezier(0.2, 1.15, 0.35, 1);
+    }
+
+    .scratch.is-done .prize p {
+      animation: glow 1.6s ease-out 0.25s;
+    }
+
+    @keyframes prizeIn {
+      0% {
+        transform: scale(0.96);
+      }
+      55% {
+        transform: scale(1.02);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes glow {
+      0% {
+        text-shadow: 0 0 0 rgba(201, 162, 95, 0);
+      }
+      35% {
+        text-shadow: 0 0 18px rgba(201, 162, 95, 0.65);
+      }
+      100% {
+        text-shadow: 0 0 0 rgba(201, 162, 95, 0);
+      }
+    }
+
+    .progress {
+      display: flex;
+      width: min(420px, 94vw);
+      flex: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress__track {
+      height: 5px;
+      flex: 1;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(100, 16, 38, 0.12);
+      box-shadow: inset 0 1px 2px rgba(54, 8, 20, 0.12);
+    }
+
+    .progress__bar {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #e2c184, var(--gold) 55%, #a97f3f);
+      transition: width 0.15s linear;
+    }
+
+    .progress__label {
+      min-width: 8.6em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.4rem, 1.35vw, 0.48rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-align: right;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress.is-done .progress__label {
+      color: var(--wine);
+    }
+
+    .heart-pop {
+      position: absolute;
+      z-index: 7;
+      bottom: 28%;
+      left: 50%;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--gold);
+      pointer-events: none;
+      text-shadow: 0 0 10px rgba(201, 162, 95, 0.75);
+      animation: floatUp 1.15s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), -150px) scale(1.2) rotate(var(--rot, 0deg));
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-height: 440px) {
+      .app {
+        gap: 6px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .scratch {
+        height: clamp(170px, 44vh, 260px);
+      }
+
+      .progress {
+        display: none;
+      }
+
+      .scratch__hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scratch__hint,
+      .scratch.is-done .prize,
+      .scratch.is-done .prize p,
+      .heart-pop {
+        animation: none;
+      }
+
+      .heart-pop {
+        display: none;
+      }
+
+      #layer,
+      .progress__bar,
+      .scratch__hint {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="eyebrow">Día 21 · Rasca y gana</p>
+      <h1>Hay un premio debajo</h1>
+    </header>
+
+    <div class="scratch" id="scratch">
+      <div class="prize">
+        <span class="prize__tag">¡Premio!</span>
+        <p>
+          Vale por una <b>cena o comida juntos</b> en enero.
+        </p>
+        <span class="prize__heart" aria-hidden="true">♥</span>
+      </div>
+
+      <canvas id="layer" role="img" aria-label="Capa dorada para rascar y descubrir el premio"></canvas>
+      <span class="scratch__hint" id="hint">Rasca con el dedo <span aria-hidden="true">✦</span></span>
+    </div>
+
+    <div class="progress" id="progress">
+      <span class="progress__track"><i class="progress__bar" id="bar"></i></span>
+      <span class="progress__label" id="pct">0% descubierto</span>
+    </div>
+
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const COLS = 44;
+      const ROWS = 32;
+      const REVEAL_AT = 0.55;
+      const TOTAL = COLS * ROWS;
+
+      const wrap = document.getElementById("scratch");
+      const canvas = document.getElementById("layer");
+      const hint = document.getElementById("hint");
+      const bar = document.getElementById("bar");
+      const pctEl = document.getElementById("pct");
+      const progress = document.getElementById("progress");
+      const status = document.getElementById("status");
+      const ctx = canvas.getContext("2d", { willReadFrequently: false });
+
+      let W = 0;
+      let H = 0;
+      let brush = 20;
+      let cells = new Uint8Array(TOTAL);
+      let marked = 0;
+      let revealed = false;
+      let started = false;
+      let drawing = false;
+      let last = null;
+      let lastCheck = 0;
+      let dpr = 1;
+
+      function drawFoil() {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#ead29a");
+        g.addColorStop(0.26, "#c9a25f");
+        g.addColorStop(0.5, "#f4e3b7");
+        g.addColorStop(0.72, "#b98f4d");
+        g.addColorStop(1, "#8d6934");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.strokeStyle = "#fffaf0";
+        ctx.lineWidth = 1;
+        for (let x = -H; x < W + H; x += 7) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + H, H);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < 130; i++) {
+          ctx.globalAlpha = Math.random() * 0.16;
+          ctx.fillStyle = Math.random() > 0.5 ? "#fffdf5" : "#6b4d22";
+          ctx.beginPath();
+          ctx.arc(
+            Math.random() * W,
+            Math.random() * H,
+            Math.random() * 1.5 + 0.3,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const vignette = ctx.createRadialGradient(
+          W / 2,
+          H / 2,
+          Math.min(W, H) * 0.18,
+          W / 2,
+          H / 2,
+          Math.max(W, H) * 0.78
+        );
+        vignette.addColorStop(0, "rgba(255, 248, 225, 0)");
+        vignette.addColorStop(1, "rgba(88, 58, 20, 0.3)");
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let small = Math.max(9, Math.min(W, H) * 0.052);
+        ctx.font = `700 ${small}px ui-sans-serif, system-ui, "Segoe UI", sans-serif`;
+        ctx.fillStyle = "rgba(74, 36, 14, 0.72)";
+        ctx.fillText("DÍA 21 · CALENDARIO DE ADVIENTO", W / 2, H * 0.3);
+
+        let size = Math.min(W, H) * 0.16;
+        ctx.font = `700 ${size}px Georgia, "Times New Roman", serif`;
+        while (ctx.measureText("RASCA AQUÍ").width > W * 0.78 && size > 12) {
+          size *= 0.93;
+          ctx.font = `700 ${size}px Georgia, "Times New Roman", serif`;
+        }
+        ctx.fillStyle = "rgba(70, 34, 12, 0.88)";
+        ctx.fillText("RASCA AQUÍ", W / 2, H * 0.52);
+
+        ctx.font = `700 ${Math.max(11, Math.min(W, H) * 0.075)}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = "rgba(92, 52, 18, 0.66)";
+        ctx.fillText("♥   ✦   ♥", W / 2, H * 0.69);
+        ctx.restore();
+      }
+
+      function setProgress(value) {
+        const pct = Math.round(value * 100);
+        bar.style.width = `${Math.min(100, value * 100)}%`;
+        pctEl.textContent = revealed ? "¡Premio descubierto!" : `${pct}% descubierto`;
+        progress.classList.toggle("is-done", revealed);
+      }
+
+      function markCell(index) {
+        if (!cells[index]) {
+          cells[index] = 1;
+          marked += 1;
+        }
+      }
+
+      function markArea(x, y) {
+        const cw = W / COLS;
+        const ch = H / ROWS;
+        const reach = brush + Math.max(cw, ch) * 0.55;
+        const c0 = Math.max(0, Math.floor((x - reach) / cw));
+        const c1 = Math.min(COLS - 1, Math.floor((x + reach) / cw));
+        const r0 = Math.max(0, Math.floor((y - reach) / ch));
+        const r1 = Math.min(ROWS - 1, Math.floor((y + reach) / ch));
+
+        for (let r = r0; r <= r1; r++) {
+          for (let c = c0; c <= c1; c++) {
+            const dx = (c + 0.5) * cw - x;
+            const dy = (r + 0.5) * ch - y;
+            if (Math.hypot(dx, dy) <= reach) markCell(r * COLS + c);
+          }
+        }
+      }
+
+      function markLine(x0, y0, x1, y1) {
+        const distance = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.ceil(distance / (brush * 0.45)));
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          markArea(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+        }
+      }
+
+      function vanish(x0, y0, x1, y1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.lineWidth = brush * 2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (typeof x1 === "number") {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x0, y0, brush, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function spawnHearts() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        for (let i = 0; i < 14; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart-pop";
+          heart.setAttribute("aria-hidden", "true");
+          heart.textContent = i % 4 === 0 ? "✦" : "♥";
+          heart.style.left = `${18 + Math.random() * 64}%`;
+          heart.style.bottom = `${18 + Math.random() * 26}%`;
+          heart.style.fontSize = `${0.7 + Math.random() * 0.8}rem`;
+          heart.style.setProperty("--dx", `${(Math.random() - 0.5) * 110}px`);
+          heart.style.setProperty("--rot", `${(Math.random() - 0.5) * 70}deg`);
+          heart.style.animationDelay = `${Math.random() * 0.35}s`;
+          heart.style.animationDuration = `${1 + Math.random() * 0.6}s`;
+          wrap.appendChild(heart);
+          heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        }
+      }
+
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        drawing = false;
+        last = null;
+        hint.classList.add("is-hidden");
+        wrap.classList.add("is-done");
+        canvas.classList.add("is-gone");
+        setProgress(1);
+        spawnHearts();
+        status.textContent =
+          "¡Premio descubierto! Vale por una cena o merienda pagada al 100% en vuestra primera cita de enero.";
+        window.setTimeout(() => {
+          canvas.style.display = "none";
+        }, 650);
+      }
+
+      function checkProgress(force) {
+        if (revealed) return;
+        const now = performance.now();
+        if (!force && now - lastCheck < 80) return;
+        lastCheck = now;
+        const ratio = marked / TOTAL;
+        setProgress(ratio);
+        if (ratio > REVEAL_AT) reveal();
+      }
+
+      function pointFrom(event) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / (rect.width || W);
+        const scaleY = H / (rect.height || H);
+        return {
+          x: Math.min(W, Math.max(0, (event.clientX - rect.left) * scaleX)),
+          y: Math.min(H, Math.max(0, (event.clientY - rect.top) * scaleY))
+        };
+      }
+
+      function onDown(event) {
+        if (revealed) return;
+        event.preventDefault();
+        drawing = true;
+        started = true;
+        last = null;
+        hint.classList.add("is-hidden");
+        if (canvas.setPointerCapture) {
+          try {
+            canvas.setPointerCapture(event.pointerId);
+          } catch (error) {
+            /* Ignorado en navegadores sin captura. */
+          }
+        }
+        const p = pointFrom(event);
+        vanish(p.x, p.y);
+        markArea(p.x, p.y);
+        checkProgress(true);
+      }
+
+      function onMove(event) {
+        if (!drawing || revealed) return;
+        event.preventDefault();
+        const p = pointFrom(event);
+        if (last) {
+          vanish(last.x, last.y, p.x, p.y);
+          markLine(last.x, last.y, p.x, p.y);
+        } else {
+          vanish(p.x, p.y);
+          markArea(p.x, p.y);
+        }
+        last = p;
+        checkProgress(false);
+      }
+
+      function onUp() {
+        drawing = false;
+        last = null;
+        if (started) checkProgress(true);
+      }
+
+      function init() {
+        const rect = wrap.getBoundingClientRect();
+        W = Math.max(180, Math.round(rect.width));
+        H = Math.max(150, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.display = "block";
+        canvas.classList.remove("is-gone");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        brush = Math.max(18, Math.min(W, H) * 0.085);
+        cells = new Uint8Array(TOTAL);
+        marked = 0;
+        revealed = false;
+        started = false;
+        drawing = false;
+        last = null;
+        lastCheck = 0;
+        hint.classList.remove("is-hidden");
+        wrap.classList.remove("is-done");
+        setProgress(0);
+        drawFoil();
+      }
+
+      canvas.addEventListener("pointerdown", onDown);
+      canvas.addEventListener("pointermove", onMove);
+      canvas.addEventListener("pointerup", onUp);
+      canvas.addEventListener("pointercancel", onUp);
+      window.addEventListener("pointerup", onUp);
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        if (started || revealed) return;
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(init, 180);
+      });
+
+      window.requestAnimationFrame(init);
+    })();
+  </script>
+</body>
+</html>

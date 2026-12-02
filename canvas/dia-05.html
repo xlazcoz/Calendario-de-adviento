@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 5 · Ruleta de planes</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #ecd7a8;
+      --ink: #3c2029;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(130% 95% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 56%),
+        radial-gradient(90% 80% at 50% 118%, rgba(201, 162, 95, 0.24), transparent 64%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.5vh, 12px);
+      height: 100%;
+      padding: clamp(11px, 2.4vh, 18px) clamp(12px, 4vw, 22px) clamp(10px, 2vh, 16px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 2px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.5vw, 0.58rem);
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.16rem, 5vw, 1.62rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      place-items: center;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      width: 82%;
+      max-width: 420px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 162, 95, 0.28);
+      box-shadow: 0 0 60px rgba(201, 162, 95, 0.16);
+      pointer-events: none;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    #ruleta {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .spin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: 27%;
+      min-width: 62px;
+      aspect-ratio: 1;
+      padding: 0;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--gold-2);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 28%, #8b2440 0%, #6a1129 48%, #4d0a1c 100%);
+      color: #f9edd8;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.52rem, 1.9vw, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 10px 22px -10px rgba(50, 8, 20, 0.9),
+        0 0 0 5px rgba(251, 244, 232, 0.92),
+        0 0 0 6px rgba(201, 162, 95, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .spin::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(228, 201, 141, 0.42);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .spin:hover:not(:disabled) {
+      box-shadow:
+        0 12px 26px -10px rgba(50, 8, 20, 0.9),
+        0 0 0 5px rgba(251, 244, 232, 0.92),
+        0 0 0 7px rgba(201, 162, 95, 0.72);
+    }
+
+    .spin:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .spin:disabled {
+      cursor: default;
+    }
+
+    .spin:focus-visible {
+      outline: 2px solid var(--wine-3);
+      outline-offset: 5px;
+    }
+
+    .result {
+      flex: none;
+      padding: clamp(8px, 1.6vh, 12px) clamp(12px, 3.6vw, 18px);
+      border: 1px solid rgba(201, 162, 95, 0.62);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, 0.78);
+      text-align: center;
+      box-shadow: 0 10px 24px -22px rgba(100, 16, 38, 0.8);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .result__label {
+      margin: 0 0 2px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.46rem, 1.5vw, 0.56rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+      transition: color 0.3s ease;
+    }
+
+    .result__plan {
+      margin: 0;
+      font-size: clamp(0.88rem, 3.1vw, 1.08rem);
+      line-height: 1.3;
+      color: rgba(60, 32, 41, 0.8);
+      transition: color 0.3s ease;
+    }
+
+    .result.is-winner {
+      border-color: var(--gold);
+      background:
+        radial-gradient(120% 160% at 50% -30%, #82203b 0%, rgba(130, 32, 59, 0) 62%),
+        var(--wine);
+      box-shadow:
+        0 14px 28px -20px rgba(100, 16, 38, 0.95),
+        inset 0 0 0 1px rgba(228, 201, 141, 0.35);
+    }
+
+    .result.is-winner .result__label {
+      color: var(--gold-2);
+    }
+
+    .result.is-winner .result__plan {
+      color: #fbf1de;
+    }
+
+    .result.is-winner .result__plan::before {
+      content: "✦";
+      margin-right: 0.4em;
+      color: var(--gold-2);
+      font-size: 0.8em;
+    }
+
+    @media (max-height: 430px) {
+      .app {
+        gap: 5px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .result {
+        padding: 6px 12px;
+      }
+
+      .result__plan {
+        line-height: 1.2;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spin,
+      .result {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="kicker">Día 05 · El azar decide</p>
+      <h1>La ruleta de <em>los planes</em></h1>
+    </header>
+
+    <div class="stage">
+      <div class="wheel-wrap" id="wheelWrap">
+        <canvas id="ruleta" aria-label="Ruleta con seis planes. Pulsa el botón central GIRAR para girarla."></canvas>
+        <button class="spin" id="girar" type="button">GIRAR</button>
+      </div>
+    </div>
+
+    <div class="result" id="resultado" aria-live="polite">
+      <p class="result__label" id="etiqueta">El plan de hoy</p>
+      <p class="result__plan" id="plan">Gira la ruleta y deja que el azar elija por nosotros.</p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("ruleta");
+      const ctx = canvas.getContext("2d");
+      const stage = document.querySelector(".stage");
+      const wrap = document.getElementById("wheelWrap");
+      const btn = document.getElementById("girar");
+      const result = document.getElementById("resultado");
+      const label = document.getElementById("etiqueta");
+      const plan = document.getElementById("plan");
+
+      const TAU = Math.PI * 2;
+      const SEGMENTS = [
+        { label: ["Pasear", "sin rumbo"], bg: "#641026", fg: "#f9edd8" },
+        { label: ["Tú eliges", "la cena"], bg: "#f3e2c2", fg: "#641026" },
+        { label: ["Guerra de", "cosquillas"], bg: "#8b2440", fg: "#fbefda" },
+        { label: ["Postre o", "merienda", "especial"], bg: "#f3e2c2", fg: "#641026" },
+        { label: ["Masaje de", "10 minutos"], bg: "#641026", fg: "#f9edd8" },
+        { label: ["Sesión", "de fotos", "graciosas"], bg: "#f3e2c2", fg: "#641026" }
+      ];
+
+      let size = 300;
+      let angle = 0;
+      let spinning = false;
+      let winner = null;
+      let spinStart = 0;
+      let spinDuration = 0;
+      let fromAngle = 0;
+      let toAngle = 0;
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const side = Math.max(140, Math.floor(Math.min(rect.width, rect.height) - 4));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        size = side;
+        wrap.style.width = side + "px";
+        wrap.style.height = side + "px";
+        canvas.width = Math.max(1, Math.round(side * dpr));
+        canvas.height = Math.max(1, Math.round(side * dpr));
+        canvas.style.width = side + "px";
+        canvas.style.height = side + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function findWinner(currentAngle) {
+        const segment = TAU / SEGMENTS.length;
+        const relative = ((-currentAngle % TAU) + TAU) % TAU;
+        return Math.floor(relative / segment) % SEGMENTS.length;
+      }
+
+      function drawPointer(cx, cy, radius, s) {
+        const half = Math.max(6, s * 0.026);
+
+        ctx.save();
+        ctx.translate(cx, cy - radius - 1);
+        ctx.beginPath();
+        ctx.moveTo(-half, -s * 0.048);
+        ctx.lineTo(half, -s * 0.048);
+        ctx.lineTo(0, s * 0.02);
+        ctx.closePath();
+        ctx.fillStyle = "#c9a25f";
+        ctx.fill();
+        ctx.strokeStyle = "#fbf4e8";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function draw(time) {
+        const s = size;
+        const cx = s / 2;
+        const cy = s / 2;
+        const radius = s * 0.435;
+        const segment = TAU / SEGMENTS.length;
+
+        ctx.clearRect(0, 0, s, s);
+
+        const halo = ctx.createRadialGradient(cx, cy, radius * 0.72, cx, cy, radius * 1.18);
+        halo.addColorStop(0, "rgba(201, 162, 95, 0)");
+        halo.addColorStop(1, "rgba(201, 162, 95, 0.22)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.18, 0, TAU);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        for (let i = 0; i < SEGMENTS.length; i += 1) {
+          const start = -Math.PI / 2 + i * segment;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, radius, start, start + segment);
+          ctx.closePath();
+          ctx.fillStyle = SEGMENTS[i].bg;
+          ctx.fill();
+
+          if (i === winner && !spinning) {
+            ctx.fillStyle = "rgba(240, 217, 168, " + (0.18 + 0.1 * Math.sin(time * 3)) + ")";
+            ctx.fill();
+          }
+        }
+
+        for (let i = 0; i < SEGMENTS.length; i += 1) {
+          const boundary = -Math.PI / 2 + i * segment;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(boundary) * radius, Math.sin(boundary) * radius);
+          ctx.strokeStyle = "rgba(201, 162, 95, 0.9)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < SEGMENTS.length; i += 1) {
+          const mid = -Math.PI / 2 + (i + 0.5) * segment;
+          const globalMid = angle + mid;
+          const flipped = Math.cos(globalMid) < 0;
+          const lines = SEGMENTS[i].label;
+          let fontSize = Math.max(8.5, Math.min(15, s * 0.038));
+
+          ctx.font = "600 " + fontSize + "px Georgia, 'Times New Roman', serif";
+          let longest = 0;
+          for (let j = 0; j < lines.length; j += 1) {
+            longest = Math.max(longest, ctx.measureText(lines[j]).width);
+          }
+
+          const maxWidth = radius * 0.53;
+          if (longest > maxWidth) {
+            fontSize = Math.max(7.2, fontSize * (maxWidth / longest));
+          }
+
+          const lineHeight = fontSize * 1.16;
+
+          ctx.save();
+          ctx.rotate(mid);
+          if (flipped) {
+            ctx.rotate(Math.PI);
+          }
+
+          ctx.fillStyle = SEGMENTS[i].fg;
+          ctx.font = "600 " + fontSize + "px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = flipped ? "left" : "right";
+          ctx.textBaseline = "middle";
+
+          const x = flipped ? -radius * 0.84 : radius * 0.84;
+          const firstY = -((lines.length - 1) * lineHeight) / 2;
+
+          for (let j = 0; j < lines.length; j += 1) {
+            ctx.fillText(lines[j], x, firstY + j * lineHeight);
+          }
+
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius + 2.5, 0, TAU);
+        ctx.strokeStyle = "#c9a25f";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 1, 0, TAU);
+        ctx.strokeStyle = "rgba(251, 244, 232, 0.52)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        for (let i = 0; i < SEGMENTS.length; i += 1) {
+          const stud = angle - Math.PI / 2 + i * segment;
+          ctx.beginPath();
+          ctx.arc(Math.cos(stud) * (radius + 2.5), Math.sin(stud) * (radius + 2.5), 2, 0, TAU);
+          ctx.fillStyle = "#f3dfb4";
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.255, 0, TAU);
+        ctx.fillStyle = "#fbf4e8";
+        ctx.fill();
+
+        ctx.restore();
+
+        drawPointer(cx, cy, radius, s);
+      }
+
+      function reveal() {
+        winner = findWinner(angle);
+        const text = SEGMENTS[winner].label.join(" ");
+        label.textContent = "El plan de hoy es";
+        plan.textContent = text;
+        result.classList.add("is-winner");
+      }
+
+      function spin() {
+        if (spinning) return;
+
+        spinning = true;
+        winner = null;
+        result.classList.remove("is-winner");
+        label.textContent = "La ruleta está girando";
+        plan.textContent = "Un plan está a punto de salir…";
+        btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+
+        const turns = 4 + Math.random() * 2.6;
+        fromAngle = angle;
+        toAngle = angle + TAU * turns + Math.random() * TAU;
+        spinStart = performance.now();
+        spinDuration = 3400 + Math.random() * 700;
+      }
+
+      function loop(now) {
+        if (spinning) {
+          const progress = Math.min(1, (now - spinStart) / spinDuration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          angle = fromAngle + (toAngle - fromAngle) * eased;
+
+          if (progress >= 1) {
+            spinning = false;
+            angle = toAngle;
+            reveal();
+            btn.disabled = false;
+            btn.removeAttribute("aria-busy");
+          }
+        }
+
+        draw(now / 1000);
+        window.requestAnimationFrame(loop);
+      }
+
+      btn.addEventListener("click", spin);
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => {
+          const before = size;
+          resize();
+          if (before !== size) {
+            draw(performance.now() / 1000);
+          }
+        }).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      resize();
+      draw(0);
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

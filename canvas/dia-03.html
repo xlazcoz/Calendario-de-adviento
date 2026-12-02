@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 3 · El diario de diciembre</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fdf8ee;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --gold: #c9a25f;
+      --gold-soft: #e4c98d;
+      --ink: #3c2029;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(10px, 2.4vh, 20px) clamp(10px, 3.2vw, 24px);
+      background:
+        radial-gradient(120% 90% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 70% at 50% 115%, rgba(201, 162, 95, 0.22), transparent 65%),
+        var(--cream);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .paper {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      height: 100%;
+      padding: 4px;
+      border: 1px solid var(--wine);
+      background: var(--paper);
+      box-shadow:
+        0 24px 50px -36px rgba(64, 12, 26, 0.8),
+        0 2px 0 rgba(201, 162, 95, 0.35);
+    }
+
+    .paper::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(100, 16, 38, 0.045) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(201, 162, 95, 0.5) 0.7px, transparent 0.7px);
+      background-position: 0 0, 3px 3px;
+      background-size: 6px 6px, 6px 6px;
+      opacity: 0.6;
+    }
+
+    .paper__inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      padding: clamp(16px, 3.4vw, 26px) clamp(15px, 4vw, 30px) clamp(12px, 2.6vw, 18px);
+      border: 1px solid var(--gold);
+      background:
+        linear-gradient(180deg, rgba(255, 253, 247, 0.55), rgba(251, 244, 232, 0.15)),
+        var(--paper);
+    }
+
+    .flag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.46rem, 1.5vw, 0.56rem);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.62);
+    }
+
+    .masthead {
+      margin: clamp(4px, 1vh, 8px) 0 0;
+      font-size: clamp(1.08rem, 5.6vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.015em;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--wine);
+    }
+
+    .masthead span {
+      color: var(--wine-2);
+    }
+
+    .double-rule {
+      margin: clamp(6px, 1.2vh, 10px) 0 clamp(5px, 1vh, 8px);
+      border-top: 3px double rgba(100, 16, 38, 0.82);
+    }
+
+    .dateline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45em;
+      padding-bottom: clamp(5px, 1vh, 8px);
+      border-bottom: 1px solid rgba(100, 16, 38, 0.26);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.6vw, 0.58rem);
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.72);
+    }
+
+    .dateline i {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .story {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      padding-top: clamp(9px, 2vh, 15px);
+    }
+
+    .wire {
+      align-self: flex-start;
+      margin: 0 0 clamp(7px, 1.4vh, 11px);
+      padding: 0.28em 0.62em 0.24em;
+      background: var(--wine);
+      color: #f8ecd8;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.46rem, 1.5vw, 0.55rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.08rem, 4.55vw, 1.68rem);
+      font-weight: 700;
+      line-height: 1.13;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    h2 strong {
+      color: var(--wine);
+      font-weight: 700;
+    }
+
+    .deck {
+      margin: clamp(8px, 1.7vh, 13px) 0 0;
+      font-size: clamp(0.76rem, 2.4vw, 0.92rem);
+      line-height: 1.55;
+      color: rgba(60, 32, 41, 0.9);
+    }
+
+    .deck::first-letter {
+      float: left;
+      margin: 0.06em 0.1em 0 0;
+      font-size: 2.35em;
+      font-weight: 700;
+      line-height: 0.78;
+      color: var(--wine);
+    }
+
+    .story-rule {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: clamp(9px, 1.8vh, 14px) 0;
+      color: var(--gold);
+    }
+
+    .story-rule::before,
+    .story-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(201, 162, 95, 0.65);
+    }
+
+    .story-rule span {
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+
+    .pull {
+      margin: 0;
+      padding: clamp(7px, 1.5vh, 11px) 0 clamp(7px, 1.5vh, 11px) clamp(10px, 3vw, 15px);
+      border-left: 2px solid var(--gold);
+      font-size: clamp(0.76rem, 2.4vw, 0.9rem);
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--wine-2);
+    }
+
+    .pull span {
+      display: block;
+      margin-top: 0.4em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.54rem;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .footer {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: clamp(8px, 1.6vh, 12px);
+      border-top: 1px solid rgba(100, 16, 38, 0.3);
+    }
+
+    .page {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      flex: none;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    .footer p {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.4vw, 0.53rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.56);
+    }
+
+    .footer p b {
+      color: var(--wine);
+      font-weight: 700;
+    }
+
+    .footer .heart {
+      margin-left: auto;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+
+    @media (max-height: 430px) {
+      .paper__inner {
+        padding-top: 10px;
+        padding-bottom: 8px;
+      }
+
+      .masthead {
+        font-size: clamp(1rem, 4.2vw, 1.45rem);
+      }
+
+      h2 {
+        font-size: clamp(0.98rem, 4vw, 1.35rem);
+      }
+
+      .story-rule {
+        margin: 6px 0;
+      }
+
+      .pull {
+        display: none;
+      }
+
+      .deck {
+        line-height: 1.42;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="paper" aria-label="Portada del periódico El diario de diciembre">
+    <div class="paper__inner">
+      <header>
+        <div class="flag">
+          <span>Edición especial</span>
+          <span>Año I · Nº 03</span>
+        </div>
+
+        <h1 class="masthead">EL DIARIO <span>DE DICIEMBRE</span></h1>
+
+        <div class="double-rule" aria-hidden="true"></div>
+
+        <div class="dateline">
+          <span>3 de diciembre</span>
+          <i>·</i>
+          <span>Precio: un beso</span>
+          <i>·</i>
+          <span>Edición de madrugada</span>
+        </div>
+      </header>
+
+      <main class="story">
+        <p class="wire">Confirmado</p>
+
+        <h2><strong>ÚLTIMA HORA:</strong> Se confirma avistamiento de pareja echándose demasiado de menos</h2>
+
+        <p class="deck">Quedan menos de 24 horas para vernos mañana día 4 a las 17:30. Prepara la maleta y no te olvides de nada.</p>
+
+        <div class="story-rule" aria-hidden="true"><span>✦</span></div>
+
+        <blockquote class="pull">
+          «La espera toca a su fin: mañana, a las 17:30, se espera el abrazo más esperado del mes.»
+          <span>Fuentes cercanas a la pareja</span>
+        </blockquote>
+      </main>
+
+      <footer class="footer">
+        <span class="page" aria-hidden="true">3</span>
+        <p><b>El diario de diciembre</b><br />Sección: Amor · Edición especial</p>
+        <span class="heart" aria-hidden="true">♥</span>
+      </footer>
+    </div>
+  </article>
+</body>
+</html>

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <meta name="color-scheme" content="light" />
+  <title>Día 23 · Buzón de planes</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --gold: #c9a25f;
+      --gold-2: #efd9a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(130% 95% at 50% -8%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 75% at 50% 116%, rgba(201, 162, 95, 0.26), transparent 64%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      padding: clamp(10px, 2.4vh, 20px) clamp(12px, 4vw, 22px);
+    }
+
+    .mail {
+      position: relative;
+      width: min(430px, 94vw);
+      max-height: 100%;
+      overflow: hidden;
+      padding: clamp(15px, 3.8vw, 24px);
+      border: 1px solid var(--wine);
+      border-radius: 9px;
+      background:
+        radial-gradient(110% 80% at 50% 0%, #fffdf8 0%, rgba(255, 253, 248, 0) 55%),
+        linear-gradient(160deg, #fffdf8 0%, #fbf4e8 55%, #f7ead4 100%);
+      box-shadow:
+        0 26px 55px -36px rgba(54, 8, 20, 0.82),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .mail::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      z-index: 0;
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .mail::after {
+      content: "23";
+      position: absolute;
+      right: 10px;
+      bottom: 2px;
+      z-index: 0;
+      font-size: clamp(3.2rem, 12vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(100, 16, 38, 0.045);
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .mail > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mail__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.45em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.42rem, 1.45vw, 0.52rem);
+      font-weight: 700;
+      letter-spacing: 0.21em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.12rem, 4.9vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: 0.005em;
+    }
+
+    .stamp {
+      display: flex;
+      width: clamp(46px, 13vw, 56px);
+      flex: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 5px 4px 4px;
+      transform: rotate(3deg);
+      border: 1px dashed rgba(100, 16, 38, 0.5);
+      background: var(--wine);
+      color: var(--gold-2);
+      text-align: center;
+      box-shadow:
+        inset 0 0 0 2px var(--wine),
+        inset 0 0 0 3px rgba(239, 217, 168, 0.45);
+    }
+
+    .stamp span {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.27rem, 0.92vw, 0.33rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .stamp b {
+      font-size: clamp(0.95rem, 3.2vw, 1.14rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+
+    .route {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5em;
+      margin: clamp(7px, 1.6vh, 11px) 0;
+      padding: 0.38em 0;
+      border-top: 1px solid rgba(201, 162, 95, 0.45);
+      border-bottom: 1px solid rgba(201, 162, 95, 0.45);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.36rem, 1.22vw, 0.44rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.5);
+    }
+
+    .route i {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.4vh, 10px);
+    }
+
+    .form[hidden],
+    .sealed[hidden] {
+      display: none;
+    }
+
+    .form label {
+      font-size: clamp(0.66rem, 2.1vw, 0.77rem);
+      line-height: 1.4;
+      color: rgba(100, 16, 38, 0.82);
+    }
+
+    .field {
+      position: relative;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: clamp(74px, 15vh, 108px);
+      padding: clamp(9px, 2.2vw, 12px) clamp(11px, 2.8vw, 14px) 24px;
+      resize: none;
+      border: 1px solid rgba(100, 16, 38, 0.26);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 253, 248, 0.1)),
+        #fffaf0;
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(0.72rem, 2.35vw, 0.85rem);
+      line-height: 1.45;
+      box-shadow: inset 0 2px 5px rgba(64, 12, 26, 0.07);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    textarea::placeholder {
+      color: rgba(100, 16, 38, 0.42);
+      font-style: italic;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow:
+        0 0 0 3px rgba(201, 162, 95, 0.22),
+        inset 0 2px 5px rgba(64, 12, 26, 0.06);
+    }
+
+    textarea[aria-invalid="true"] {
+      border-color: #a3312f;
+    }
+
+    .field__count {
+      position: absolute;
+      right: 9px;
+      bottom: 6px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.34rem, 1.15vw, 0.41rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(100, 16, 38, 0.38);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .error {
+      min-height: 0;
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.4rem, 1.3vw, 0.47rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      color: #9a2928;
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .btn {
+      appearance: none;
+      width: 100%;
+      min-height: 46px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2ddb0 0%, #e2c184 55%, #c9a25f 100%);
+      color: var(--wine);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.52rem, 1.85vw, 0.63rem);
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 9px 20px -13px rgba(54, 8, 20, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.995);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--wine);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .fine {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.34rem, 1.15vw, 0.42rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-align: center;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.42);
+    }
+
+    .fine span {
+      color: var(--gold);
+    }
+
+    .sealed {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(5px, 1.2vh, 8px);
+      padding-top: clamp(2px, 0.6vh, 6px);
+      text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .sealed__seal {
+      position: relative;
+      display: grid;
+      width: clamp(48px, 13vw, 58px);
+      height: clamp(48px, 13vw, 58px);
+      place-items: center;
+      transform: rotate(-8deg);
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #8e2039 0%, #641026 58%, #460a1a 100%);
+      color: var(--gold-2);
+      box-shadow:
+        0 8px 16px -8px rgba(54, 8, 20, 0.8),
+        inset 0 0 0 4px rgba(239, 217, 168, 0.15);
+      animation: sealIn 0.55s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    @keyframes sealIn {
+      0% {
+        opacity: 0;
+        transform: rotate(-22deg) scale(1.55);
+      }
+      62% {
+        opacity: 1;
+        transform: rotate(-6deg) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: rotate(-8deg) scale(1);
+      }
+    }
+
+    .sealed__seal::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(239, 217, 168, 0.55);
+      border-radius: 50%;
+    }
+
+    .sealed__seal span {
+      position: relative;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.38rem, 1.25vw, 0.46rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+    }
+
+    .sealed__eyebrow {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.38rem, 1.22vw, 0.45rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.5);
+    }
+
+    .sealed h2 {
+      margin: 0;
+      font-size: clamp(0.94rem, 3.8vw, 1.22rem);
+      line-height: 1.15;
+      color: var(--wine);
+    }
+
+    .sealed__note-text {
+      max-width: 38ch;
+      margin: 0;
+      font-size: clamp(0.68rem, 2.2vw, 0.8rem);
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--wine-2);
+      overflow-wrap: anywhere;
+    }
+
+    .sealed__meta {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.34rem, 1.15vw, 0.41rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.42);
+    }
+
+    .again {
+      appearance: none;
+      margin-top: 1px;
+      padding: 0.3em 0.2em;
+      border: 0;
+      background: transparent;
+      color: var(--wine);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.4rem, 1.32vw, 0.47rem);
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-decoration: underline;
+      text-decoration-color: rgba(201, 162, 95, 0.8);
+      text-underline-offset: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .again:focus-visible {
+      outline: 2px solid var(--wine);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-height: 440px) {
+      .app {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .mail {
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+
+      .stamp {
+        width: 42px;
+      }
+
+      .route {
+        margin: 5px 0;
+      }
+
+      textarea {
+        height: 66px;
+      }
+
+      .sealed__seal {
+        width: 42px;
+        height: 42px;
+      }
+
+      .fine {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sealed,
+      .sealed__seal {
+        animation: none;
+      }
+
+      textarea,
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <article class="mail" aria-labelledby="title">
+      <header class="mail__head">
+        <div>
+          <p class="eyebrow">Día 23 · Buzón de planes</p>
+          <h1 id="title">Un plan para enero</h1>
+        </div>
+        <div class="stamp" aria-hidden="true">
+          <span>Calendario</span>
+          <b>23</b>
+          <span>Adviento</span>
+        </div>
+      </header>
+
+      <div class="route" aria-hidden="true">
+        <span>De: mí</span><i>·</i><span>Para: ti</span><i>·</i><span>Asunto: enero</span>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <label for="plan">Escribe el plan que quieres que cumplamos sí o sí en enero:</label>
+
+        <div class="field">
+          <textarea
+            id="plan"
+            name="plan"
+            maxlength="240"
+            placeholder="Ej: Ir a cenar, escapada de fin de semana..."
+            aria-describedby="count"
+            required
+          ></textarea>
+          <span class="field__count" id="count" aria-live="off">0 / 240</span>
+        </div>
+
+        <p class="error" id="error" role="alert"></p>
+
+        <button class="btn" id="send" type="submit">Guardar plan en nuestro calendario</button>
+        <p class="fine">Sellado en este dispositivo <span>·</span> Llega directo a mi buzón</p>
+      </form>
+
+      <section class="sealed" id="sealed" aria-live="polite" hidden>
+        <div class="sealed__seal" aria-hidden="true"><span>ENE</span></div>
+        <p class="sealed__eyebrow">Buzón de enero</p>
+        <h2 id="sealedTitle">¡Plan recibido y sellado para enero! ♥</h2>
+        <p class="sealed__note-text" id="sealedPlan"></p>
+        <p class="sealed__meta" id="sealedNote">Guardado en este dispositivo · Día 23</p>
+        <a class="again" id="fallback" href="#" hidden>Enviarlo desde mi correo</a>
+        <button class="again" id="again" type="button">Escribir otro plan</button>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+      const ACCESS_KEY = "5125aac0-1673-4a22-aacf-e86a2221079e";
+      const MAILBOX = ["ikxlazcoz25", "lhusurbil.eus"].join("@");
+      const STORAGE_KEY = "calendarioAdviento.planEnero.v1";
+      const MAX_LENGTH = 240;
+
+      const form = document.getElementById("form");
+      const planInput = document.getElementById("plan");
+      const count = document.getElementById("count");
+      const errorEl = document.getElementById("error");
+      const send = document.getElementById("send");
+      const sealed = document.getElementById("sealed");
+      const sealedTitle = document.getElementById("sealedTitle");
+      const sealedPlan = document.getElementById("sealedPlan");
+      const sealedNote = document.getElementById("sealedNote");
+      const again = document.getElementById("again");
+      const fallback = document.getElementById("fallback");
+
+      let busy = false;
+
+      function readSaved() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return "";
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed === "string") return parsed;
+            return parsed && typeof parsed.plan === "string" ? parsed.plan : "";
+          } catch (error) {
+            return raw;
+          }
+        } catch (error) {
+          return "";
+        }
+      }
+
+      function writeSaved(plan) {
+        try {
+          window.localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ plan: plan, fecha: new Date().toISOString() })
+          );
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function updateCount() {
+        count.textContent = `${planInput.value.length} / ${MAX_LENGTH}`;
+      }
+
+      function showError(message) {
+        errorEl.textContent = message;
+        planInput.setAttribute("aria-invalid", "true");
+      }
+
+      function clearError() {
+        errorEl.textContent = "";
+        planInput.removeAttribute("aria-invalid");
+      }
+
+      async function sendPlan(plan) {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 12000);
+
+        try {
+          const response = await fetch(WEB3FORMS_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({
+              access_key: ACCESS_KEY,
+              subject: "Nuevo plan para enero · Calendario de Adviento",
+              from_name: "Calendario de Adviento · Día 23",
+              botcheck: false,
+              plan: plan
+            }),
+            signal: controller.signal
+          });
+
+          let payload = {};
+          try {
+            payload = await response.json();
+          } catch (error) {
+            payload = {};
+          }
+
+          if (payload.success !== true) {
+            console.warn("[Día 23] Web3Forms rechazó el envío:", payload.message || payload);
+          }
+
+          return { ok: response.ok && payload.success === true, simulated: false };
+        } catch (error) {
+          console.warn("[Día 23] No se pudo contactar con Web3Forms:", error);
+          return { ok: false, simulated: false };
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      function showSealed(plan, options) {
+        const opts = options || {};
+        form.hidden = true;
+        sealed.hidden = false;
+        sealedTitle.textContent = opts.revisit
+          ? "Tu plan sigue sellado para enero ♥"
+          : opts.ok
+            ? "¡Plan recibido y sellado para enero! ♥"
+            : "Plan guardado en el buzón ♥";
+        sealedPlan.textContent = `«${plan.replace(/\s*\n+\s*/g, " · ")}»`;
+        sealedNote.textContent = opts.ok
+          ? "Enviado a mi buzón · Día 23"
+          : "Guardado aquí, pero el envío no llegó. Queda a salvo para enero.";
+        fallback.hidden = opts.revisit || opts.ok;
+        if (!fallback.hidden) {
+          fallback.href =
+            "mailto:" +
+            MAILBOX +
+            "?subject=" +
+            encodeURIComponent("Plan para enero · Calendario de Adviento") +
+            "&body=" +
+            encodeURIComponent(plan);
+        }
+      }
+
+      function resetForm() {
+        form.hidden = false;
+        sealed.hidden = true;
+        planInput.value = "";
+        updateCount();
+        clearError();
+        send.disabled = false;
+        send.textContent = "Guardar plan en nuestro calendario";
+        fallback.hidden = true;
+        busy = false;
+        planInput.focus({ preventScroll: true });
+      }
+
+      planInput.addEventListener("input", () => {
+        updateCount();
+        if (planInput.getAttribute("aria-invalid") === "true" && planInput.value.trim()) {
+          clearError();
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (busy) return;
+
+        const plan = planInput.value.trim();
+
+        if (plan.length < 3) {
+          showError("Escribe al menos unas palabras para poder sellar el plan.");
+          planInput.focus({ preventScroll: true });
+          return;
+        }
+
+        clearError();
+        busy = true;
+        send.disabled = true;
+        send.textContent = "Sellando el plan...";
+
+        writeSaved(plan);
+
+        const result = await sendPlan(plan);
+
+        busy = false;
+        send.disabled = false;
+        send.textContent = "Guardar plan en nuestro calendario";
+        showSealed(plan, { ok: result.ok, revisit: false });
+      });
+
+      again.addEventListener("click", resetForm);
+
+      const saved = readSaved();
+      if (saved) {
+        showSealed(saved, { ok: true, revisit: true });
+      }
+
+      updateCount();
+    })();
+  </script>
+</body>
+</html>

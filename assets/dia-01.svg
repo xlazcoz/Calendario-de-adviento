@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" width="900" height="1120" role="img" aria-labelledby="tituloDia1">
+  <title id="tituloDia1">Día 1: dos corazones bajo la nieve, dentro de una corona dorada</title>
+
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c0a1a" />
+      <stop offset="0.55" stop-color="#350713" />
+      <stop offset="1" stop-color="#1f0309" />
+    </linearGradient>
+
+    <radialGradient id="resplandor" cx="50%" cy="40%" r="58%">
+      <stop offset="0" stop-color="#9c2a4c" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#9c2a4c" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4e2ba" />
+      <stop offset="0.45" stop-color="#c9a25f" />
+      <stop offset="1" stop-color="#9c7736" />
+    </linearGradient>
+
+    <path id="hoja" d="M450 352 Q480 324 450 294 Q420 324 450 352 Z" fill="url(#oro)" opacity="0.72" />
+    <path id="destello" d="M0 -11 C1.4 -4.4 4.4 -1.4 11 0 C4.4 1.4 1.4 4.4 0 11 C-1.4 4.4 -4.4 1.4 -11 0 C-4.4 -1.4 -1.4 -4.4 0 -11 Z" fill="#ecd29b" />
+    <g id="baya">
+      <circle cx="450" cy="318" r="3.4" fill="#f0d9a4" opacity="0.85" />
+    </g>
+
+    <path id="corazon" d="M0 38 C-7 27 -66 0 -66 -37 C-66 -62 -49 -79 -28 -79 C-12 -79 -2 -68 0 -57 C2 -68 12 -79 28 -79 C49 -79 66 -62 66 -37 C66 0 7 27 0 38 Z" />
+  </defs>
+
+  <rect width="900" height="1120" fill="url(#fondo)" />
+  <rect width="900" height="1120" fill="url(#resplandor)" />
+
+  <rect x="34" y="34" width="832" height="1052" rx="6" fill="none" stroke="url(#oro)" stroke-opacity="0.55" />
+  <rect x="48" y="48" width="804" height="1024" rx="4" fill="none" stroke="url(#oro)" stroke-opacity="0.22" />
+
+  <!-- Nieve suelta -->
+  <g opacity="0.75">
+    <use href="#destello" transform="translate(140 250) scale(0.85)" opacity="0.6" />
+    <use href="#destello" transform="translate(762 214) scale(0.65)" opacity="0.55" />
+    <use href="#destello" transform="translate(196 806) scale(0.55)" opacity="0.45" />
+    <use href="#destello" transform="translate(724 852) scale(0.9)" opacity="0.55" />
+    <use href="#destello" transform="translate(672 402) scale(0.4)" opacity="0.4" />
+    <use href="#destello" transform="translate(232 470) scale(0.45)" opacity="0.4" />
+    <circle cx="118" cy="592" r="2.6" fill="#f7eede" opacity="0.45" />
+    <circle cx="782" cy="618" r="3.2" fill="#f7eede" opacity="0.4" />
+    <circle cx="308" cy="214" r="2.2" fill="#f7eede" opacity="0.5" />
+    <circle cx="602" cy="250" r="2.6" fill="#f7eede" opacity="0.4" />
+    <circle cx="276" cy="916" r="2.4" fill="#f7eede" opacity="0.35" />
+    <circle cx="658" cy="932" r="2.2" fill="#f7eede" opacity="0.35" />
+  </g>
+
+  <!-- Encabezado -->
+  <g fill="#ecd29b">
+    <text x="450" y="176" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="16">DÍA 01</text>
+  </g>
+  <g stroke="url(#oro)" stroke-opacity="0.6">
+    <line x1="292" y1="167" x2="372" y2="167" />
+    <line x1="528" y1="167" x2="608" y2="167" />
+  </g>
+
+  <!-- Corona -->
+  <circle cx="450" cy="560" r="252" fill="none" stroke="url(#oro)" stroke-opacity="0.22" stroke-dasharray="2 10" />
+  <circle cx="450" cy="560" r="186" fill="none" stroke="url(#oro)" stroke-opacity="0.16" />
+
+  <g>
+    <use href="#hoja" transform="rotate(0 450 560)" />
+    <use href="#hoja" transform="rotate(30 450 560)" />
+    <use href="#hoja" transform="rotate(60 450 560)" />
+    <use href="#hoja" transform="rotate(90 450 560)" />
+    <use href="#hoja" transform="rotate(120 450 560)" />
+    <use href="#hoja" transform="rotate(150 450 560)" />
+    <use href="#hoja" transform="rotate(180 450 560)" />
+    <use href="#hoja" transform="rotate(210 450 560)" />
+    <use href="#hoja" transform="rotate(240 450 560)" />
+    <use href="#hoja" transform="rotate(270 450 560)" />
+    <use href="#hoja" transform="rotate(300 450 560)" />
+    <use href="#hoja" transform="rotate(330 450 560)" />
+  </g>
+
+  <g opacity="0.9">
+    <use href="#baya" transform="rotate(15 450 560)" />
+    <use href="#baya" transform="rotate(75 450 560)" />
+    <use href="#baya" transform="rotate(135 450 560)" />
+    <use href="#baya" transform="rotate(195 450 560)" />
+    <use href="#baya" transform="rotate(255 450 560)" />
+    <use href="#baya" transform="rotate(315 450 560)" />
+  </g>
+
+  <!-- Corazones -->
+  <g transform="translate(500 572) rotate(9)">
+    <use href="#corazon" transform="scale(0.8)" fill="#f7eede" stroke="#7c1734" stroke-opacity="0.22" stroke-width="2.5" />
+  </g>
+  <g transform="translate(408 548) rotate(-11)">
+    <use href="#corazon" transform="scale(0.95)" fill="url(#oro)" opacity="0.97" />
+  </g>
+
+  <use href="#destello" transform="translate(560 434) scale(0.62)" opacity="0.8" />
+  <use href="#destello" transform="translate(346 654) scale(0.42)" opacity="0.55" />
+
+  <!-- Pie ilustrado -->
+  <g>
+    <text x="450" y="892" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="70" fill="#f7eede">El primer copo</text>
+    <text x="450" y="946" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="2" fill="#f7eede" fill-opacity="0.62">donde empieza nuestra cuenta atrás</text>
+  </g>
+
+  <g stroke="url(#oro)" stroke-opacity="0.5">
+    <line x1="368" y1="1004" x2="430" y2="1004" />
+    <line x1="470" y1="1004" x2="532" y2="1004" />
+  </g>
+  <text x="450" y="1012" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#c9a25f">❦</text>
+  <text x="450" y="1052" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="7" fill="#ecd29b" fill-opacity="0.8">PARA TI, CON AMOR</text>
+</svg>

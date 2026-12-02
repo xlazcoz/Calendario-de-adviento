@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 12 · Teletransporte de emergencia</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #e4c98d;
+      --ink: #43222c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(140% 100% at 50% -20%, #fffdf7 0%, rgba(255, 253, 247, 0) 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(201, 162, 95, 0.26), transparent 62%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: radial-gradient(rgba(100, 16, 38, 0.055) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.5vh, 12px);
+      height: 100%;
+      padding: clamp(11px, 2.5vh, 19px) clamp(12px, 4vw, 22px) clamp(11px, 2.3vh, 17px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.55vw, 0.6rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 5.1vw, 1.68rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(5px, 1.2vh, 9px);
+      overflow: hidden;
+      padding: clamp(11px, 2.7vh, 20px) clamp(14px, 4vw, 24px);
+      border: 1px solid rgba(201, 162, 95, 0.66);
+      border-radius: 10px;
+      background:
+        radial-gradient(90% 70% at 50% 24%, #fffdf8 0%, rgba(255, 253, 248, 0) 60%),
+        linear-gradient(180deg, #fffaf0 0%, #f8ecd7 100%);
+      box-shadow:
+        0 20px 42px -32px rgba(100, 16, 38, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    #chispas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .radar-wrap {
+      position: relative;
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      place-items: center;
+    }
+
+    .radar {
+      position: relative;
+      width: min(58vw, 36vh, 215px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(201, 162, 95, 0.7);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 250, 240, 0.9) 0%, rgba(255, 250, 240, 0.35) 58%, rgba(201, 162, 95, 0.08) 100%);
+      box-shadow:
+        0 18px 38px -30px rgba(100, 16, 38, 0.4),
+        inset 0 0 40px rgba(201, 162, 95, 0.1);
+    }
+
+    .radar__ring {
+      position: absolute;
+      border: 1px solid rgba(201, 162, 95, 0.38);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .radar__ring--1 { inset: 17%; }
+    .radar__ring--2 { inset: 34%; }
+    .radar__ring--3 { inset: 46%; border-style: dashed; }
+
+    .radar__cross {
+      position: absolute;
+      background: rgba(201, 162, 95, 0.28);
+      pointer-events: none;
+    }
+
+    .radar__cross--h {
+      top: 50%;
+      left: 8%;
+      right: 8%;
+      height: 1px;
+    }
+
+    .radar__cross--v {
+      top: 8%;
+      bottom: 8%;
+      left: 50%;
+      width: 1px;
+    }
+
+    .radar__sweep {
+      position: absolute;
+      inset: 1px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(201, 162, 95, 0) 0deg, rgba(201, 162, 95, 0.02) 250deg, rgba(201, 162, 95, 0.3) 345deg, rgba(201, 162, 95, 0) 360deg);
+      animation: radarSweep 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes radarSweep {
+      to { transform: rotate(360deg); }
+    }
+
+    .radar__dot {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transform: translate(-50%, -50%);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.46rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.6);
+      pointer-events: none;
+    }
+
+    .radar__dot i {
+      display: block;
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--gold-2);
+      border-radius: 50%;
+      background: var(--wine);
+      box-shadow: 0 0 0 4px rgba(201, 162, 95, 0.14);
+    }
+
+    .radar__dot--left {
+      top: 67%;
+      left: 25%;
+    }
+
+    .radar__dot--right {
+      top: 33%;
+      left: 75%;
+    }
+
+    .radar__dot--right i {
+      background: var(--gold);
+      border-color: var(--cream);
+      box-shadow: 0 0 0 4px rgba(100, 16, 38, 0.08);
+    }
+
+    .readout {
+      flex: none;
+      text-align: center;
+    }
+
+    .readout__label {
+      margin: 0 0 2px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.45rem, 1.45vw, 0.55rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .readout__value {
+      display: block;
+      margin: 0;
+      font-size: clamp(1.02rem, 4.1vw, 1.36rem);
+      line-height: 1.1;
+      color: var(--wine);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .teleport {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      width: clamp(104px, 29vw, 124px);
+      aspect-ratio: 1;
+      flex: none;
+      place-items: center;
+      padding: 0 8px;
+      border: 2px solid var(--gold-2);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 36% 27%, #8b2440 0%, #6a1129 47%, #4c091b 100%);
+      color: #fbf1de;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.46rem, 1.6vw, 0.6rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 14px 28px -13px rgba(62, 8, 22, 0.9),
+        0 0 0 6px rgba(251, 244, 232, 0.9),
+        0 0 0 7px rgba(201, 162, 95, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .teleport::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(228, 201, 141, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .teleport:hover:not(:disabled) {
+      box-shadow:
+        0 16px 30px -13px rgba(62, 8, 22, 0.9),
+        0 0 0 6px rgba(251, 244, 232, 0.9),
+        0 0 0 8px rgba(201, 162, 95, 0.7);
+    }
+
+    .teleport:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .teleport:disabled {
+      cursor: default;
+    }
+
+    .teleport:focus-visible {
+      outline: 2px solid var(--wine-3);
+      outline-offset: 5px;
+    }
+
+    .hint {
+      flex: none;
+      min-height: 1.2em;
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.45rem, 1.4vw, 0.54rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-align: center;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.48);
+    }
+
+    .stage.is-charging .radar__sweep {
+      animation-duration: 0.75s;
+    }
+
+    .stage.is-charging .radar__dot i {
+      animation: dotPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    .stage.is-charging .teleport {
+      animation: buttonPulse 0.7s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      from { box-shadow: 0 0 0 4px rgba(201, 162, 95, 0.14); }
+      to { box-shadow: 0 0 0 12px rgba(201, 162, 95, 0.04); }
+    }
+
+    @keyframes buttonPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    .flash {
+      position: absolute;
+      inset: -20%;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 42%, #fffaf0 0%, #efd9a8 25%, rgba(201, 162, 95, 0.4) 48%, rgba(201, 162, 95, 0) 70%);
+    }
+
+    .stage.is-flashing .flash {
+      animation: flashBurst 0.95s ease-out forwards;
+    }
+
+    @keyframes flashBurst {
+      0% { opacity: 0; transform: scale(0.35); }
+      22% { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    .result {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1.2vh, 9px);
+      padding: clamp(12px, 3.4vh, 22px) clamp(14px, 4vw, 24px);
+      background: var(--cream);
+      text-align: center;
+      animation: resultIn 0.45s ease both;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    @keyframes resultIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .photo {
+      position: relative;
+      width: min(58%, 210px);
+      aspect-ratio: 3 / 4;
+      flex: none;
+      overflow: hidden;
+      padding: 5px;
+      border: 1px solid var(--gold);
+      background: var(--paper);
+      box-shadow: 0 18px 32px -24px rgba(100, 16, 38, 0.7);
+      transform: rotate(-1deg);
+    }
+
+    .photo img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo.has-image img {
+      display: block;
+    }
+
+    .photo.has-image .fallback {
+      display: none;
+    }
+
+    .fallback {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(100% 100% at 25% 15%, #82213b 0%, rgba(130, 33, 59, 0) 58%),
+        linear-gradient(150deg, #6c132a 0%, #4d091b 100%);
+      color: var(--gold-2);
+    }
+
+    .fallback::before,
+    .fallback::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(228, 201, 141, 0.35);
+      border-radius: 50%;
+    }
+
+    .fallback::before {
+      width: 68%;
+      aspect-ratio: 1;
+    }
+
+    .fallback::after {
+      width: 44%;
+      aspect-ratio: 1;
+      border-style: dashed;
+    }
+
+    .fallback__content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .fallback__heart {
+      font-size: clamp(1.7rem, 7vw, 2.4rem);
+      line-height: 1;
+      color: var(--gold-2);
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .fallback__top {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.44rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(251, 244, 232, 0.7);
+    }
+
+    .fallback__title {
+      font-size: clamp(0.7rem, 2.7vw, 0.88rem);
+      font-style: italic;
+      color: #fbf1de;
+    }
+
+    .result__kicker {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.52rem;
+      font-weight: 600;
+      letter-spacing: 0.23em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .result__title {
+      margin: 0;
+      font-size: clamp(1.22rem, 5.4vw, 1.65rem);
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    .result__text {
+      margin: 0;
+      max-width: 20rem;
+      font-size: clamp(0.78rem, 2.55vw, 0.9rem);
+      line-height: 1.5;
+      color: rgba(67, 34, 44, 0.82);
+    }
+
+    .result__meta {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.46rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.48);
+    }
+
+    @media (max-height: 430px) {
+      .radar {
+        width: min(44vw, 30vh, 160px);
+      }
+
+      .stage {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .photo {
+        width: min(60%, 220px);
+      }
+
+      .result {
+        gap: 4px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .radar__sweep,
+      .stage.is-charging .radar__dot i,
+      .stage.is-charging .teleport,
+      .result {
+        animation: none;
+      }
+
+      .teleport {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="kicker">Día 12 · Emergencia a distancia</p>
+      <h1>Teletransporte <em>de emergencia</em></h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="chispas" aria-hidden="true"></canvas>
+
+      <div class="radar-wrap">
+        <div class="radar" aria-hidden="true">
+          <span class="radar__ring radar__ring--1"></span>
+          <span class="radar__ring radar__ring--2"></span>
+          <span class="radar__ring radar__ring--3"></span>
+          <span class="radar__cross radar__cross--h"></span>
+          <span class="radar__cross radar__cross--v"></span>
+          <span class="radar__sweep"></span>
+          <span class="radar__dot radar__dot--left"><i></i><b>Tú</b></span>
+          <span class="radar__dot radar__dot--right"><i></i><b>Yo</b></span>
+        </div>
+      </div>
+
+      <div class="readout">
+        <p class="readout__label">Distancia actual</p>
+        <strong class="readout__value" id="distancia">1 hora de coche</strong>
+      </div>
+
+      <button class="teleport" id="activar" type="button">TELETRANSPORTAR</button>
+      <p class="hint" id="pista">Pulsa el botón y acorta la distancia.</p>
+
+      <div class="flash" aria-hidden="true"></div>
+
+      <div class="result" id="resultado" role="status" aria-live="polite" hidden>
+        <div class="photo" id="foto">
+          <img id="imagen" src="../assets/juntos.jpg" alt="Nosotros juntos" />
+          <div class="fallback" aria-hidden="true">
+            <div class="fallback__content">
+              <span class="fallback__top">Destino alcanzado</span>
+              <span class="fallback__heart">♥</span>
+              <span class="fallback__title">Nuestro momento</span>
+            </div>
+          </div>
+        </div>
+        <p class="result__kicker">Destino: tú</p>
+        <p class="result__title">¡Teletransporte completado!</p>
+        <p class="result__text">Aunque sea por pantalla, ya estoy contigo.</p>
+        <p class="result__meta">0 km · 0 min · ya estoy ahí</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("chispas");
+      const ctx = canvas.getContext("2d");
+      const btn = document.getElementById("activar");
+      const distancia = document.getElementById("distancia");
+      const pista = document.getElementById("pista");
+      const resultado = document.getElementById("resultado");
+      const foto = document.getElementById("foto");
+      const imagen = document.getElementById("imagen");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const DURACION_SALTO = reduceMotion ? 700 : 1900;
+      const TAU = Math.PI * 2;
+
+      let W = 0;
+      let H = 0;
+      let teleporting = false;
+      let jumpStart = 0;
+      let lastSpark = 0;
+      let particles = [];
+      let motes = [];
+      let last = 0;
+      let finished = false;
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.max(1, Math.round(W * dpr));
+        canvas.height = Math.max(1, Math.round(H * dpr));
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        buildMotes();
+      }
+
+      function buildMotes() {
+        motes = [];
+        const amount = reduceMotion ? 5 : 12;
+
+        for (let i = 0; i < amount; i += 1) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 0.8 + Math.random() * 1.8,
+            speed: 3 + Math.random() * 8,
+            drift: (Math.random() - 0.5) * 6,
+            alpha: 0.12 + Math.random() * 0.3,
+            phase: Math.random() * TAU
+          });
+        }
+      }
+
+      function spawnSpark() {
+        const cx = W / 2;
+        const cy = H * 0.31;
+        const angle = Math.random() * TAU;
+        const distance = Math.max(W, H) * (0.22 + Math.random() * 0.24);
+        const x = cx + Math.cos(angle) * distance;
+        const y = cy + Math.sin(angle) * distance;
+        const dx = cx - x;
+        const dy = cy - y;
+        const length = Math.hypot(dx, dy) || 1;
+        const speed = 90 + Math.random() * 120;
+
+        particles.push({
+          x,
+          y,
+          vx: (dx / length) * speed + (-dy / length) * 50,
+          vy: (dy / length) * speed + (dx / length) * 50,
+          size: 1.2 + Math.random() * 2.6,
+          color: Math.random() > 0.6 ? "#f8ecd8" : "#c9a25f",
+          life: 1,
+          decay: 1.1 + Math.random() * 0.8
+        });
+      }
+
+      function burst() {
+        if (reduceMotion) return;
+
+        const cx = W / 2;
+        const cy = H * 0.31;
+
+        for (let i = 0; i < 34; i += 1) {
+          const angle = Math.random() * TAU;
+          const speed = 70 + Math.random() * 250;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 1.4 + Math.random() * 3.4,
+            color: i % 3 === 0 ? "#f8ecd8" : "#c9a25f",
+            life: 1,
+            decay: 0.9 + Math.random() * 1.1
+          });
+        }
+      }
+
+      function update(dt, time) {
+        for (const mote of motes) {
+          mote.y -= mote.speed * dt;
+          mote.x += Math.sin(time * 0.6 + mote.phase) * mote.drift * dt;
+
+          if (mote.y < -5) {
+            mote.y = H + 5;
+            mote.x = Math.random() * W;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i -= 1) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.life -= p.decay * dt;
+
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function render(time) {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const mote of motes) {
+          ctx.save();
+          ctx.globalAlpha = mote.alpha;
+          ctx.fillStyle = "#c9a25f";
+          ctx.beginPath();
+          ctx.arc(
+            mote.x,
+            mote.y,
+            mote.size,
+            0,
+            TAU
+          );
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = "rgba(201, 162, 95, 0.65)";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        if (!last) last = now;
+        let dt = (now - last) / 1000;
+        last = now;
+        dt = Math.min(dt, 0.05);
+
+        if (teleporting && !finished) {
+          const progress = Math.min(1, (now - jumpStart) / DURACION_SALTO);
+
+          if (progress < 0.82) {
+            distancia.textContent = Math.max(0, Math.ceil((1 - progress / 0.82) * 60)) + " min";
+          } else {
+            distancia.textContent = "0 min";
+          }
+
+          if (now - lastSpark > 55) {
+            lastSpark = now;
+            spawnSpark();
+            spawnSpark();
+          }
+
+          if (progress >= 1) {
+            teleporting = false;
+            finished = true;
+            distancia.textContent = "0 min";
+            pista.textContent = "Ya estoy contigo.";
+            stage.classList.remove("is-charging");
+            stage.classList.add("is-flashing");
+            burst();
+
+            window.setTimeout(() => {
+              resultado.hidden = false;
+            }, reduceMotion ? 80 : 380);
+          }
+        }
+
+        update(dt, now / 1000);
+        render(now / 1000);
+        window.requestAnimationFrame(loop);
+      }
+
+      function activate() {
+        if (teleporting || finished) return;
+
+        teleporting = true;
+        jumpStart = performance.now();
+        lastSpark = 0;
+        btn.disabled = true;
+        stage.classList.add("is-charging");
+        pista.textContent = "Calculando salto…";
+        distancia.textContent = "1 min";
+
+        window.setTimeout(() => {
+          if (teleporting) pista.textContent = "Doblando el espacio-tiempo…";
+        }, 500);
+      }
+
+      imagen.addEventListener("load", () => {
+        foto.classList.add("has-image");
+      });
+
+      imagen.addEventListener("error", () => {
+        foto.classList.remove("has-image");
+      });
+
+      btn.addEventListener("click", activate);
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      if (imagen.complete && imagen.naturalWidth > 0) {
+        foto.classList.add("has-image");
+      }
+
+      resize();
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

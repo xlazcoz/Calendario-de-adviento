@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 2 · Atrapa corazones</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #e4c98d;
+      --ink: #43222c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(140% 100% at 50% -20%, #fffdf7 0%, rgba(255, 253, 247, 0) 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(201, 162, 95, 0.26), transparent 62%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: radial-gradient(rgba(100, 16, 38, 0.055) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.8vh, 14px);
+      height: 100%;
+      padding: clamp(12px, 2.8vh, 20px) clamp(12px, 4vw, 22px) clamp(12px, 2.6vh, 18px);
+    }
+
+    .top {
+      display: flex;
+      flex: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.5rem, 1.6vw, 0.62rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.22rem, 5.2vw, 1.75rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .hud {
+      display: flex;
+      flex: none;
+      gap: 6px;
+    }
+
+    .chip {
+      min-width: 52px;
+      padding: 5px 8px 4px;
+      border: 1px solid rgba(201, 162, 95, 0.62);
+      border-radius: 7px;
+      background: rgba(255, 250, 240, 0.7);
+      box-shadow: 0 3px 10px -7px rgba(100, 16, 38, 0.7);
+      text-align: center;
+    }
+
+    .chip span {
+      display: block;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.46rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.56);
+    }
+
+    .chip strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip strong.bump {
+      animation: bump 0.3s ease;
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.32); color: var(--wine-3); }
+      100% { transform: scale(1); }
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(201, 162, 95, 0.66);
+      border-radius: 10px;
+      background:
+        radial-gradient(100% 80% at 50% 0%, #fffdf8 0%, rgba(255, 253, 248, 0) 55%),
+        linear-gradient(180deg, #fffaf0 0%, #f8ecd7 100%);
+      box-shadow:
+        0 20px 42px -32px rgba(100, 16, 38, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    #juego {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.5vh, 12px);
+      padding: clamp(16px, 5vw, 30px);
+      text-align: center;
+      background: rgba(251, 244, 232, 0.9);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .overlay__heart {
+      font-size: clamp(1.9rem, 8.5vw, 2.7rem);
+      line-height: 0.9;
+      color: var(--wine-2);
+      text-shadow: 0 10px 24px rgba(100, 16, 38, 0.2);
+      animation: beat 2.1s ease-in-out infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      12% { transform: scale(1.13); }
+      24% { transform: scale(1); }
+      36% { transform: scale(1.07); }
+      48% { transform: scale(1); }
+    }
+
+    .overlay__kicker {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.56);
+    }
+
+    .overlay__title {
+      margin: 0;
+      font-size: clamp(1.45rem, 6.2vw, 2rem);
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    .overlay__count {
+      margin: 0;
+      font-size: clamp(2.5rem, 12vw, 3.5rem);
+      font-weight: 400;
+      line-height: 0.9;
+      color: var(--wine);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .overlay__text {
+      max-width: 19rem;
+      margin: 0;
+      font-size: clamp(0.76rem, 2.5vw, 0.88rem);
+      line-height: 1.55;
+      color: rgba(67, 34, 44, 0.8);
+    }
+
+    .btn {
+      appearance: none;
+      min-height: 46px;
+      margin-top: clamp(3px, 1vh, 8px);
+      padding: 0.8rem 1.5rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(150deg, #7d1a33, #641026 72%);
+      color: #f8ecd8;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 12px 24px -14px rgba(100, 16, 38, 0.95),
+        inset 0 0 0 1px rgba(201, 162, 95, 0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      box-shadow:
+        0 14px 28px -14px rgba(100, 16, 38, 0.95),
+        inset 0 0 0 1px rgba(228, 201, 141, 0.8);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .overlay__heart,
+      .chip strong.bump {
+        animation: none;
+      }
+    }
+
+    @media (max-height: 430px) {
+      .overlay {
+        gap: 5px;
+        padding: 10px 16px;
+      }
+
+      .overlay__heart {
+        display: none;
+      }
+
+      .overlay__text {
+        line-height: 1.4;
+      }
+
+      .btn {
+        min-height: 42px;
+        padding: 0.65rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="kicker">Día 02 · Minijuego</p>
+        <h1>Atrapa <em>corazones</em></h1>
+      </div>
+      <div class="hud">
+        <div class="chip">
+          <span>Tiempo</span>
+          <strong id="tiempo">20</strong>
+        </div>
+        <div class="chip">
+          <span>Besos</span>
+          <strong id="puntos">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="juego" aria-label="Minijuego Atrapa corazones. Toca los corazones que caen para sumar besos."></canvas>
+
+      <div class="overlay" id="inicio">
+        <div class="overlay__heart" aria-hidden="true">♥</div>
+        <p class="overlay__title">20 segundos</p>
+        <p class="overlay__text">Toca todos los corazones que puedas. Cada uno es un beso guardado para el día 4.</p>
+        <button class="btn" id="empezar" type="button">Empezar a atrapar</button>
+      </div>
+
+      <div class="overlay" id="final" role="status" aria-live="polite" hidden>
+        <p class="overlay__kicker">Se acabó el tiempo</p>
+        <p class="overlay__count" id="total">0</p>
+        <p class="overlay__text" id="finalTexto">besos guardados para el día 4</p>
+        <button class="btn" id="reiniciar" type="button">Volver a jugar</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("juego");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const tiempoEl = document.getElementById("tiempo");
+      const puntosEl = document.getElementById("puntos");
+      const inicio = document.getElementById("inicio");
+      const final = document.getElementById("final");
+      const totalEl = document.getElementById("total");
+      const finalTexto = document.getElementById("finalTexto");
+      const btnEmpezar = document.getElementById("empezar");
+      const btnReiniciar = document.getElementById("reiniciar");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const DURACION = 20;
+      const COLORES = ["#641026", "#7d1a33", "#9c3450", "#b4516b", "#c9a25f", "#d9b471"];
+
+      let W = 0;
+      let H = 0;
+      let hearts = [];
+      let particles = [];
+      let ripples = [];
+      let floaters = [];
+      let motes = [];
+      let state = "idle";
+      let elapsed = 0;
+      let score = 0;
+      let spawnTimer = 0;
+      let last = 0;
+      let pulse = 0;
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.max(1, Math.round(W * dpr));
+        canvas.height = Math.max(1, Math.round(H * dpr));
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildMotes();
+      }
+
+      function buildMotes() {
+        const amount = reduceMotion ? 5 : 12;
+        motes = [];
+
+        for (let i = 0; i < amount; i += 1) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 5 + Math.random() * 12,
+            vx: (Math.random() - 0.5) * 6,
+            vy: -(3 + Math.random() * 7),
+            rot: (Math.random() - 0.5) * 0.7,
+            vr: (Math.random() - 0.5) * 0.22,
+            alpha: 0.045 + Math.random() * 0.075,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function heartPath(size) {
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.32);
+        ctx.bezierCurveTo(0, 0, -size * 0.53, 0, -size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(-size * 0.53, size * 0.68, 0, size * 0.9, 0, size * 1.03);
+        ctx.bezierCurveTo(0, size * 0.9, size * 0.53, size * 0.68, size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(size * 0.53, 0, 0, 0, 0, size * 0.32);
+        ctx.closePath();
+      }
+
+      function drawHeart(x, y, size, color, rotation, alpha, glow) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+
+        if (glow) {
+          ctx.shadowColor = "rgba(201, 162, 95, 0.7)";
+          ctx.shadowBlur = 16;
+        }
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        heartPath(size);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = alpha * 0.32;
+        ctx.fillStyle = "#fff8ea";
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.23, size * 0.27, size * 0.11, size * 0.18, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function spawnHeart() {
+        if (W < 30 || H < 30) return;
+
+        const size = 11 + Math.random() * 12;
+        const margin = size * 1.34;
+
+        hearts.push({
+          x: margin + Math.random() * Math.max(1, W - margin * 2),
+          y: -size * 1.7,
+          vx: (Math.random() - 0.5) * 28,
+          vy: 64 + Math.random() * 54 + Math.min(elapsed * 2.1, 44),
+          size,
+          rot: (Math.random() - 0.5) * 0.8,
+          vr: (Math.random() - 0.5) * 1.15,
+          color: COLORES[Math.floor(Math.random() * COLORES.length)],
+          glow: Math.random() > 0.62,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function burst(x, y, color) {
+        const amount = reduceMotion ? 5 : 13;
+
+        for (let i = 0; i < amount; i += 1) {
+          const angle = (Math.PI * 2 * i) / amount + Math.random() * 0.6;
+          const speed = 34 + Math.random() * 135;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 24,
+            size: 1.6 + Math.random() * 5.2,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 5,
+            color: i % 3 === 0 ? "#c9a25f" : color,
+            heart: i % 2 === 0,
+            life: 1,
+            decay: 1.25 + Math.random() * 1.1
+          });
+        }
+
+        floaters.push({ x, y: y - 6, life: 1 });
+      }
+
+      function tap(clientX, clientY) {
+        if (state !== "playing") return;
+
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        let hit = -1;
+        let best = Infinity;
+
+        for (let i = hearts.length - 1; i >= 0; i -= 1) {
+          const heart = hearts[i];
+          const dx = x - heart.x;
+          const dy = y - (heart.y + heart.size * 0.4);
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          const radius = Math.max(28, heart.size * 1.5);
+
+          if (distance < radius && distance < best) {
+            best = distance;
+            hit = i;
+          }
+        }
+
+        if (hit >= 0) {
+          const heart = hearts[hit];
+          hearts.splice(hit, 1);
+          score += 1;
+          puntosEl.textContent = String(score);
+          puntosEl.classList.remove("bump");
+          void puntosEl.offsetWidth;
+          puntosEl.classList.add("bump");
+          burst(heart.x, heart.y + heart.size * 0.4, heart.color);
+        } else {
+          ripples.push({ x, y, radius: 6, max: 34, life: 1 });
+        }
+      }
+
+      function start() {
+        state = "playing";
+        elapsed = 0;
+        score = 0;
+        spawnTimer = 0.2;
+        hearts = [];
+        particles = [];
+        ripples = [];
+        floaters = [];
+        tiempoEl.textContent = String(DURACION);
+        puntosEl.textContent = "0";
+        inicio.hidden = true;
+        final.hidden = true;
+      }
+
+      function finish() {
+        state = "over";
+        hearts = [];
+        totalEl.textContent = String(score);
+        finalTexto.textContent = score === 1
+          ? "beso guardado para el día 4"
+          : "besos guardados para el día 4";
+        final.hidden = false;
+      }
+
+      function updateGame(dt, time) {
+        elapsed += dt;
+        const left = Math.max(0, DURACION - elapsed);
+        tiempoEl.textContent = String(Math.ceil(left));
+
+        if (left <= 0) {
+          finish();
+          return;
+        }
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && left > 0.25) {
+          spawnHeart();
+          const base = Math.max(0.34, 0.64 - elapsed * 0.013);
+          spawnTimer = base + Math.random() * 0.16;
+        }
+
+        for (let i = hearts.length - 1; i >= 0; i -= 1) {
+          const heart = hearts[i];
+          heart.y += heart.vy * dt;
+          heart.x += heart.vx * dt + Math.sin(time * 1.7 + heart.phase) * 11 * dt;
+          heart.rot += heart.vr * dt;
+
+          if (heart.x < heart.size * 1.1) {
+            heart.x = heart.size * 1.1;
+            heart.vx = Math.abs(heart.vx) * 0.6;
+          }
+          if (heart.x > W - heart.size * 1.1) {
+            heart.x = W - heart.size * 1.1;
+            heart.vx = -Math.abs(heart.vx) * 0.6;
+          }
+          if (heart.y - heart.size > H + 30) {
+            hearts.splice(i, 1);
+          }
+        }
+      }
+
+      function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i -= 1) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 120 * dt;
+          p.vx *= 0.975;
+          p.rot += p.vr * dt;
+          p.life -= p.decay * dt;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i -= 1) {
+          const r = ripples[i];
+          r.radius += (r.max - r.radius) * Math.min(1, dt * 7);
+          r.life -= dt * 2.2;
+          if (r.life <= 0) ripples.splice(i, 1);
+        }
+
+        for (let i = floaters.length - 1; i >= 0; i -= 1) {
+          const floater = floaters[i];
+          floater.y -= 42 * dt;
+          floater.life -= dt * 1.5;
+          if (floater.life <= 0) floaters.splice(i, 1);
+        }
+      }
+
+      function updateMotes(dt, time) {
+        for (const mote of motes) {
+          mote.y += mote.vy * dt;
+          mote.x += Math.sin(time * 0.5 + mote.phase) * 5 * dt;
+          mote.rot += mote.vr * dt;
+
+          if (mote.y < -mote.size * 2) {
+            mote.y = H + mote.size * 2;
+            mote.x = Math.random() * W;
+          }
+        }
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const mote of motes) {
+          drawHeart(mote.x, mote.y, mote.size, "#641026", mote.rot, mote.alpha, false);
+        }
+
+        for (const ripple of ripples) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ripple.life) * 0.4;
+          ctx.strokeStyle = "#c9a25f";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const heart of hearts) {
+          const sway = Math.sin(time * 2 + heart.phase) * 0.08;
+          drawHeart(
+            heart.x,
+            heart.y,
+            heart.size,
+            heart.color,
+            heart.rot + sway,
+            1,
+            heart.glow
+          );
+        }
+
+        for (const p of particles) {
+          const alpha = Math.max(0, p.life);
+          if (p.heart) {
+            drawHeart(p.x, p.y, p.size * 1.7, p.color, p.rot, alpha, false);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        for (const floater of floaters) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, floater.life);
+          ctx.fillStyle = "#641026";
+          ctx.font = "600 15px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("+1", floater.x, floater.y);
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        if (!last) last = now;
+        let dt = (now - last) / 1000;
+        last = now;
+        dt = Math.min(dt, 0.05);
+        pulse += dt;
+
+        updateMotes(dt, now / 1000);
+
+        if (state === "playing") {
+          updateGame(dt, now / 1000);
+        }
+
+        updateParticles(dt);
+        draw(now / 1000);
+
+        window.requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        tap(event.clientX, event.clientY);
+      });
+
+      canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+      btnEmpezar.addEventListener("click", start);
+      btnReiniciar.addEventListener("click", start);
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      resize();
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

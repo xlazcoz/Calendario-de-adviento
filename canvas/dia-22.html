@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <meta name="color-scheme" content="light" />
+  <title>Día 22 · Termómetro de ganas</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --gold: #c9a25f;
+      --gold-2: #efd9a8;
+      --accent: #b08440;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(130% 95% at 50% -8%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        radial-gradient(90% 75% at 50% 116%, rgba(201, 162, 95, 0.26), transparent 64%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .app {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      padding: clamp(10px, 2.4vh, 20px) clamp(12px, 4vw, 22px);
+    }
+
+    .meter {
+      position: relative;
+      width: min(420px, 94vw);
+      max-height: 100%;
+      padding: clamp(16px, 4vw, 26px) clamp(16px, 4.4vw, 28px) clamp(14px, 3.4vw, 22px);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      background:
+        radial-gradient(110% 80% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        linear-gradient(170deg, #fffdf8 0%, #f9efdd 62%, #f3e1c4 100%);
+      text-align: center;
+      box-shadow:
+        0 28px 55px -36px rgba(54, 8, 20, 0.8),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    }
+
+    .meter::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(201, 162, 95, 0.36);
+      border-radius: 11px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.35em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.44rem, 1.5vw, 0.54rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.06rem, 4.7vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    .sub {
+      max-width: 32ch;
+      margin: clamp(5px, 1.2vh, 9px) auto 0;
+      font-size: clamp(0.63rem, 2.1vw, 0.74rem);
+      line-height: 1.45;
+      color: rgba(100, 16, 38, 0.68);
+    }
+
+    .readout {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-top: clamp(7px, 1.6vh, 12px);
+      min-height: clamp(78px, 15vh, 96px);
+    }
+
+    .readout__num {
+      font-size: clamp(2.5rem, 12vw, 4rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 8px 22px rgba(201, 162, 95, 0.18);
+      transition: color 0.2s ease;
+    }
+
+    .readout__num span {
+      margin-left: 0.08em;
+      font-size: 0.36em;
+      font-weight: 700;
+      letter-spacing: 0;
+      vertical-align: 0.55em;
+    }
+
+    .readout__phrase {
+      margin: 0;
+      font-size: clamp(0.68rem, 2.2vw, 0.8rem);
+      font-style: italic;
+      line-height: 1.3;
+      color: var(--accent);
+      transition: color 0.2s ease;
+    }
+
+    .boom {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 10px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background:
+        radial-gradient(120% 120% at 50% 0%, #7d1a33 0%, #5c0e22 60%, #420817 100%);
+      color: #f8ecd8;
+      box-shadow:
+        0 12px 26px -16px rgba(54, 8, 20, 0.9),
+        inset 0 0 0 1px rgba(239, 217, 168, 0.22);
+      animation: boomIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    .boom[hidden] {
+      display: none;
+    }
+
+    @keyframes boomIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .boom__star {
+      font-size: 0.68rem;
+      line-height: 1;
+      color: var(--gold-2);
+    }
+
+    .boom p {
+      margin: 0;
+      font-size: clamp(0.6rem, 2vw, 0.7rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.015em;
+      color: #fff7e7;
+    }
+
+    .boom__hint {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.34rem, 1.15vw, 0.42rem);
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(248, 236, 216, 0.58);
+    }
+
+    .slider {
+      position: relative;
+      display: flex;
+      height: 46px;
+      align-items: center;
+      margin-top: clamp(8px, 1.8vh, 14px);
+    }
+
+    .track {
+      position: absolute;
+      right: 0;
+      left: 0;
+      height: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(100, 16, 38, 0.14);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(100, 16, 38, 0.1), rgba(100, 16, 38, 0.045));
+      box-shadow: inset 0 2px 5px rgba(54, 8, 20, 0.16);
+    }
+
+    .track__fill {
+      position: relative;
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #e8cf98 0%, #c9a25f 38%, #a3542f 72%, #7d1a33 100%);
+      box-shadow: 0 0 16px rgba(201, 162, 95, 0.55);
+      transition: width 0.06s linear;
+    }
+
+    .track__fill::after {
+      content: "";
+      position: absolute;
+      inset: 1px 2px auto;
+      height: 40%;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+    }
+
+    input[type="range"] {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 46px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]:focus {
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 16px;
+      border: 0;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 36px;
+      height: 36px;
+      margin-top: -10px;
+      border: 3px solid #fbf4e8;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #fff8e8 0%, #e9d19a 42%, #c9a25f 72%, #a67c3f 100%);
+      box-shadow:
+        0 5px 14px rgba(54, 8, 20, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      cursor: grab;
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow:
+        0 0 0 4px rgba(100, 16, 38, 0.2),
+        0 5px 14px rgba(54, 8, 20, 0.35);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 16px;
+      border: 0;
+      background: transparent;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 31px;
+      height: 31px;
+      border: 3px solid #fbf4e8;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #fff8e8 0%, #e9d19a 42%, #c9a25f 72%, #a67c3f 100%);
+      box-shadow:
+        0 5px 14px rgba(54, 8, 20, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      cursor: grab;
+    }
+
+    input[type="range"]:focus-visible::-moz-range-thumb {
+      box-shadow:
+        0 0 0 4px rgba(100, 16, 38, 0.2),
+        0 5px 14px rgba(54, 8, 20, 0.35);
+    }
+
+    .scale {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.36rem, 1.2vw, 0.43rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.4);
+    }
+
+    .scale span:nth-child(2) {
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .footer-note {
+      margin: clamp(7px, 1.6vh, 11px) 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.36rem, 1.2vw, 0.44rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.42);
+    }
+
+    .footer-note b {
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .meter.is-exploded {
+      animation: quake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      box-shadow:
+        0 0 0 3px rgba(201, 162, 95, 0.3),
+        0 30px 60px -34px rgba(100, 16, 38, 0.95);
+    }
+
+    @keyframes quake {
+      10%,
+      90% {
+        transform: translate(-2px, 1px) rotate(-0.3deg);
+      }
+      20%,
+      80% {
+        transform: translate(3px, -2px) rotate(0.4deg);
+      }
+      30%,
+      50%,
+      70% {
+        transform: translate(-4px, 2px) rotate(-0.5deg);
+      }
+      40%,
+      60% {
+        transform: translate(4px, -1px) rotate(0.5deg);
+      }
+      100% {
+        transform: translate(0, 0) rotate(0);
+      }
+    }
+
+    .hearts {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .heart-pop {
+      position: absolute;
+      bottom: 20%;
+      left: 50%;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(201, 162, 95, 0.8);
+      animation: floatUp 1.35s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.5);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), -55vh) scale(1.2) rotate(var(--rot, 0deg));
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-height: 440px) {
+      .app {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .meter {
+        padding-top: 12px;
+        padding-bottom: 10px;
+      }
+
+      .sub {
+        display: none;
+      }
+
+      .readout {
+        min-height: 72px;
+        margin-top: 4px;
+      }
+
+      .slider {
+        margin-top: 4px;
+      }
+
+      .footer-note {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .meter.is-exploded {
+        animation: none;
+      }
+
+      .boom,
+      .heart-pop {
+        animation: none;
+      }
+
+      .heart-pop {
+        display: none;
+      }
+
+      .readout__num,
+      .readout__phrase,
+      .track__fill {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="meter" id="meter" aria-labelledby="title">
+      <p class="eyebrow">Día 22 · Nivel de ganas</p>
+      <h1 id="title">Termómetro de ganas</h1>
+      <p class="sub">
+        Desliza la barra para medir cuántas ganas tienes de volver a vernos.
+      </p>
+
+      <div class="readout">
+        <span class="readout__num" id="value">0<span>%</span></span>
+        <p class="readout__phrase" id="phrase">Calentando motores...</p>
+
+        <div class="boom" id="boom" role="status" aria-live="polite" hidden>
+          <span class="boom__star" aria-hidden="true">✦</span>
+          <p>¡ERROR! El medidor ha explotado. Demasiadas ganas acumuladas.</p>
+          <span class="boom__hint">Baja la barra para reiniciar</span>
+        </div>
+      </div>
+
+      <div class="slider">
+        <span class="track" aria-hidden="true"><i class="track__fill" id="fill"></i></span>
+        <input
+          id="range"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="0"
+          aria-label="Nivel de ganas de volver a vernos"
+          aria-valuetext="0 por ciento, calentando motores"
+        />
+      </div>
+
+      <div class="scale" aria-hidden="true">
+        <span>0</span>
+        <span>50</span>
+        <span>100</span>
+      </div>
+
+      <p class="footer-note">Medidor oficial <b>·</b> Sin límite de ganas</p>
+    </section>
+
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const stops = [
+        { at: 0, rgb: [176, 132, 64] },
+        { at: 42, rgb: [201, 162, 95] },
+        { at: 76, rgb: [165, 72, 45] },
+        { at: 100, rgb: [100, 16, 38] }
+      ];
+
+      const meter = document.getElementById("meter");
+      const range = document.getElementById("range");
+      const valueEl = document.getElementById("value");
+      const phraseEl = document.getElementById("phrase");
+      const fill = document.getElementById("fill");
+      const boom = document.getElementById("boom");
+      const hearts = document.getElementById("hearts");
+      const status = document.getElementById("status");
+
+      let exploded = false;
+      let bombTimer = null;
+
+      function colorFor(value) {
+        let a = stops[0];
+        let b = stops[stops.length - 1];
+        for (let i = 0; i < stops.length - 1; i++) {
+          if (value >= stops[i].at && value <= stops[i + 1].at) {
+            a = stops[i];
+            b = stops[i + 1];
+            break;
+          }
+        }
+        const span = b.at - a.at || 1;
+        const t = Math.min(1, Math.max(0, (value - a.at) / span));
+        const rgb = a.rgb.map((channel, index) => Math.round(channel + (b.rgb[index] - channel) * t));
+        return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+      }
+
+      function phraseFor(value) {
+        if (value >= 67) return "¡Casi al límite!";
+        if (value >= 34) return "Muchas ganas...";
+        return "Calentando motores...";
+      }
+
+      function spawnHearts() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        for (let i = 0; i < 18; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart-pop";
+          heart.textContent = i % 5 === 0 ? "✦" : "♥";
+          heart.style.left = `${35 + Math.random() * 30}%`;
+          heart.style.bottom = `${16 + Math.random() * 18}%`;
+          heart.style.fontSize = `${0.65 + Math.random() * 0.9}rem`;
+          heart.style.color = i % 3 === 0 ? "#641026" : "#c9a25f";
+          heart.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
+          heart.style.setProperty("--rot", `${(Math.random() - 0.5) * 80}deg`);
+          heart.style.animationDelay = `${Math.random() * 0.4}s`;
+          heart.style.animationDuration = `${1.05 + Math.random() * 0.7}s`;
+          hearts.appendChild(heart);
+          heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        }
+      }
+
+      function explode() {
+        exploded = true;
+        boom.hidden = false;
+        status.textContent =
+          "¡ERROR! El medidor ha explotado. Demasiadas ganas acumuladas.";
+        meter.classList.remove("is-exploded");
+        void meter.offsetWidth;
+        meter.classList.add("is-exploded");
+        spawnHearts();
+        window.clearTimeout(bombTimer);
+        bombTimer = window.setTimeout(() => meter.classList.remove("is-exploded"), 700);
+      }
+
+      function calmDown() {
+        exploded = false;
+        boom.hidden = true;
+        meter.classList.remove("is-exploded");
+        status.textContent = "";
+      }
+
+      function update() {
+        const value = Number(range.value);
+        const phrase = phraseFor(value);
+        const color = colorFor(value);
+
+        valueEl.innerHTML = `${value}<span>%</span>`;
+        phraseEl.textContent = phrase;
+        fill.style.width = `${value}%`;
+        meter.style.setProperty("--accent", color);
+        range.setAttribute(
+          "aria-valuetext",
+          value >= 100
+            ? "100 por ciento, el medidor ha explotado"
+            : `${value} por ciento, ${phrase}`
+        );
+
+        if (value >= 100) {
+          if (!exploded) explode();
+        } else if (exploded) {
+          calmDown();
+        }
+      }
+
+      range.addEventListener("input", update);
+      range.addEventListener("change", update);
+      update();
+    })();
+  </script>
+</body>
+</html>

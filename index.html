@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calendario de Adviento · 24 días para ti</title>
+  <meta name="description" content="Un calendario de adviento hecho a mano: veinticuatro días, veinticuatro pequeños regalos para ti." />
+  <meta name="theme-color" content="#2b040d" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="page-halo" aria-hidden="true"></div>
+
+  <p class="preview-badge" id="previewBadge" hidden>Modo prueba<span class="preview-badge__extra"> · todas las casillas abiertas</span></p>
+
+  <header class="hero">
+    <p class="hero__eyebrow">24 días · 24 pequeños regalos</p>
+    <h1 class="hero__title">Calendario de <em>Adviento</em></h1>
+    <div class="hero__ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+    <p class="hero__lede">
+      Veinticuatro días para recordarte lo mucho que te quiero. Abre una casilla cada día de
+      diciembre y guarda lo que encuentres.
+    </p>
+  </header>
+
+  <main class="stage">
+    <section class="calendar" aria-labelledby="calendarTitle">
+      <h2 class="sr-only" id="calendarTitle">Casillas del calendario de adviento</h2>
+
+      <div class="calendar__meta">
+        <p class="calendar__progress" id="progressText">Cargando el calendario…</p>
+        <div
+          class="progress"
+          id="progressBar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="24"
+          aria-valuenow="0"
+          aria-label="Progreso del calendario"
+        >
+          <span class="progress__fill" id="progressFill"></span>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <p class="calendar__status" id="status" role="status">Preparando las velas…</p>
+      <p class="calendar__hint" id="hint" hidden></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__ornament" aria-hidden="true">✦</div>
+    <p>Hecho a mano, con amor y un poco de nieve.</p>
+    <p class="footer__small">Diciembre · <span id="year">2026</span></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast__icon" aria-hidden="true">❄</span>
+    <span class="toast__text" id="toastText"></span>
+  </div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div
+      class="modal__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      aria-describedby="modalMessage"
+      tabindex="-1"
+    >
+      <button class="modal__close" type="button" data-close aria-label="Cerrar la casilla">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+
+      <p class="modal__eyebrow">Día <span id="modalDay">1</span></p>
+      <h2 class="modal__title" id="modalTitle"></h2>
+      <p class="modal__message" id="modalMessage"></p>
+      <div class="modal__body" id="modalBody"></div>
+
+      <div class="modal__foot" aria-hidden="true"><span></span><i>❦</i><span></span></div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript">Este calendario necesita JavaScript para abrir sus casillas. Actívalo y recarga la página.</p>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

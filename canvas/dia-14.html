@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 14 · Galleta de la suerte</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffdf8;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #e4c98d;
+      --ink: #43222c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(140% 100% at 50% -20%, #fffdf7 0%, rgba(255, 253, 247, 0) 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(201, 162, 95, 0.26), transparent 62%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: radial-gradient(rgba(100, 16, 38, 0.055) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.5vh, 12px);
+      height: 100%;
+      padding: clamp(11px, 2.5vh, 19px) clamp(12px, 4vw, 22px) clamp(11px, 2.3vh, 17px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.55vw, 0.6rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 5.1vw, 1.68rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: clamp(30px, 7vh, 52px) clamp(14px, 4vw, 24px) clamp(14px, 3vh, 22px);
+      border: 1px solid rgba(201, 162, 95, 0.66);
+      border-radius: 10px;
+      background:
+        radial-gradient(90% 70% at 50% 30%, #fffdf8 0%, rgba(255, 253, 248, 0) 62%),
+        linear-gradient(180deg, #fffaf0 0%, #f8ecd7 100%);
+      box-shadow:
+        0 20px 42px -32px rgba(100, 16, 38, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    #confeti {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hint {
+      position: absolute;
+      top: clamp(10px, 2.8vh, 19px);
+      left: 50%;
+      z-index: 2;
+      margin: 0;
+      transform: translateX(-50%);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.47rem, 1.5vw, 0.57rem);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: rgba(100, 16, 38, 0.52);
+      transition: opacity 0.25s ease;
+    }
+
+    .stage.is-revealed .hint {
+      opacity: 0;
+    }
+
+    .cookie {
+      position: relative;
+      z-index: 3;
+      display: block;
+      width: min(66vw, 240px);
+      aspect-ratio: 4 / 3;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      filter: drop-shadow(0 18px 20px rgba(100, 16, 38, 0.17));
+      animation: cookieFloat 3.4s ease-in-out infinite;
+    }
+
+    .cookie:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 7px;
+      border-radius: 18px;
+    }
+
+    .cookie:disabled {
+      cursor: default;
+    }
+
+    .cookie.is-broken {
+      animation: none;
+      pointer-events: none;
+    }
+
+    @keyframes cookieFloat {
+      0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+      50% { transform: translateY(-7px) rotate(0.8deg); }
+    }
+
+    .cookie__svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .cookie__half {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.72s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.72s ease;
+    }
+
+    .cookie.is-broken .cookie__half--left {
+      transform: translate(-34px, 24px) rotate(-13deg);
+      opacity: 0;
+    }
+
+    .cookie.is-broken .cookie__half--right {
+      transform: translate(34px, 24px) rotate(13deg);
+      opacity: 0;
+    }
+
+    .cookie__paper {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) 0.16s;
+    }
+
+    .cookie.is-broken .cookie__paper {
+      transform: translateY(-14px) rotate(3deg);
+    }
+
+    .cookie__fold {
+      transition: opacity 0.3s ease;
+    }
+
+    .cookie.is-broken .cookie__fold {
+      opacity: 0;
+    }
+
+    .fortune {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 5;
+      display: flex;
+      width: min(86%, 340px);
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(5px, 1.2vh, 9px);
+      padding: clamp(15px, 3.6vh, 23px) clamp(16px, 5vw, 28px) clamp(14px, 3.2vh, 20px);
+      transform: translate(-50%, -50%) rotate(-1.5deg) scale(0.86);
+      border: 1px solid var(--gold);
+      background:
+        linear-gradient(180deg, rgba(255, 253, 248, 0.96), rgba(251, 244, 232, 0.98)),
+        var(--paper);
+      color: var(--ink);
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      box-shadow:
+        0 28px 48px -32px rgba(54, 8, 20, 0.55),
+        inset 0 0 0 4px rgba(253, 248, 238, 0.8),
+        inset 0 0 0 5px rgba(201, 162, 95, 0.26);
+      transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.32s;
+    }
+
+    .fortune.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) rotate(-1.2deg) scale(1);
+    }
+
+    .fortune::before {
+      content: "✦";
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      margin-top: -7px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      background: var(--paper);
+      color: var(--gold);
+      font-size: 0.66rem;
+      line-height: 1;
+    }
+
+    .fortune__label {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.55);
+    }
+
+    .fortune__text {
+      margin: 0;
+      max-width: 17rem;
+      font-size: clamp(0.86rem, 2.8vw, 1rem);
+      line-height: 1.55;
+      color: var(--wine);
+    }
+
+    .fortune__text strong {
+      display: block;
+      margin-bottom: 0.18em;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--wine-2);
+    }
+
+    .fortune__seal {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.43rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.42);
+    }
+
+    .btn {
+      appearance: none;
+      min-height: 44px;
+      margin-top: clamp(2px, 0.8vh, 5px);
+      padding: 0.72rem 1.35rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(150deg, #7d1a33, #641026 72%);
+      color: #f8ecd8;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 10px 22px -14px rgba(100, 16, 38, 0.9),
+        inset 0 0 0 1px rgba(201, 162, 95, 0.58);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    @media (max-height: 430px) {
+      .stage {
+        padding-top: 34px;
+        padding-bottom: 8px;
+      }
+
+      .cookie {
+        width: min(56vw, 190px);
+      }
+
+      .fortune {
+        width: min(82%, 320px);
+        gap: 4px;
+        padding-top: 11px;
+        padding-bottom: 10px;
+      }
+
+      .fortune__text {
+        line-height: 1.42;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cookie {
+        animation: none;
+      }
+
+      .cookie__half,
+      .cookie__paper,
+      .fortune,
+      .hint,
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="kicker">Día 14 · Un buen presagio</p>
+      <h1>Galleta <em>de la suerte</em></h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="confeti" aria-hidden="true"></canvas>
+      <p class="hint" id="pista">Toca la galleta para romperla</p>
+
+      <button class="cookie" id="galleta" type="button" aria-label="Romper la galleta de la suerte">
+        <svg class="cookie__svg" viewBox="0 0 240 180" aria-hidden="true">
+          <defs>
+            <linearGradient id="cookieGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f2dcaa" />
+              <stop offset="0.52" stop-color="#d9ad68" />
+              <stop offset="1" stop-color="#bd8a42" />
+            </linearGradient>
+            <linearGradient id="paperGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fffdf8" />
+              <stop offset="1" stop-color="#f4e8cf" />
+            </linearGradient>
+          </defs>
+
+          <ellipse cx="120" cy="159" rx="69" ry="8" fill="rgba(100, 16, 38, 0.13)" />
+
+          <g class="cookie__paper">
+            <rect x="113" y="34" width="14" height="54" rx="4" fill="url(#paperGold)" stroke="#c9a25f" stroke-width="1.5" transform="rotate(5 120 61)" />
+            <path d="M117 47 H123 M117 55 H123 M117 63 H123 M117 71 H123 M117 79 H123" stroke="#c9a25f" stroke-width="1" opacity="0.45" transform="rotate(5 120 61)" />
+          </g>
+
+          <g class="cookie__half cookie__half--left">
+            <path d="M120 64 C116 56 112 49 104 44 C76 26 40 36 28 62 C18 90 50 122 84 130 C102 134 116 124 120 112 C114 96 114 78 120 64 Z" fill="url(#cookieGold)" stroke="#a97c33" stroke-width="2" />
+            <path d="M120 64 C114 80 114 98 120 112" fill="none" stroke="#b9873d" stroke-width="2" opacity="0.5" />
+            <path d="M120 64 C102 65 75 58 56 48" fill="none" stroke="#f8e6bd" stroke-width="3.5" stroke-linecap="round" opacity="0.34" />
+            <path d="M34 72 C27 88 33 107 50 119" fill="none" stroke="#f8e6bd" stroke-width="4" stroke-linecap="round" opacity="0.32" />
+            <ellipse cx="70" cy="85" rx="8" ry="4.2" fill="#f6e3b8" opacity="0.7" transform="rotate(-25 70 85)" />
+            <ellipse cx="83" cy="109" rx="4" ry="2.5" fill="#b9873d" opacity="0.5" />
+            <circle cx="55" cy="99" r="2" fill="#b9873d" opacity="0.4" />
+            <path d="M46 60 C54 53 64 47 76 44" fill="none" stroke="#b9873d" stroke-width="1.5" opacity="0.28" />
+          </g>
+
+          <g class="cookie__half cookie__half--right">
+            <path d="M120 64 C124 56 128 49 136 44 C164 26 200 36 212 62 C222 90 190 122 156 130 C138 134 124 124 120 112 C126 96 126 78 120 64 Z" fill="url(#cookieGold)" stroke="#a97c33" stroke-width="2" />
+            <path d="M120 64 C126 80 126 98 120 112" fill="none" stroke="#b9873d" stroke-width="2" opacity="0.5" />
+            <path d="M120 64 C138 65 165 58 184 48" fill="none" stroke="#f8e6bd" stroke-width="3.5" stroke-linecap="round" opacity="0.34" />
+            <path d="M206 72 C213 88 207 107 190 119" fill="none" stroke="#f8e6bd" stroke-width="4" stroke-linecap="round" opacity="0.32" />
+            <ellipse cx="170" cy="85" rx="8" ry="4.2" fill="#f6e3b8" opacity="0.7" transform="rotate(25 170 85)" />
+            <ellipse cx="157" cy="109" rx="4" ry="2.5" fill="#b9873d" opacity="0.5" />
+            <circle cx="185" cy="99" r="2" fill="#b9873d" opacity="0.4" />
+            <path d="M194 60 C186 53 176 47 164 44" fill="none" stroke="#b9873d" stroke-width="1.5" opacity="0.28" />
+          </g>
+
+          <g class="cookie__fold">
+            <path d="M120 64 C115 78 115 98 120 112 C125 98 125 78 120 64 Z" fill="url(#cookieGold)" stroke="#a97c33" stroke-width="2" />
+            <path d="M120 69 C118 84 118 98 120 107" fill="none" stroke="#b9873d" stroke-width="1.5" opacity="0.65" />
+            <path d="M120 64 C115 69 115 76 120 81 C125 76 125 69 120 64 Z" fill="#f6e3b8" opacity="0.28" />
+          </g>
+        </svg>
+      </button>
+
+      <div class="fortune" id="mensaje" role="status" aria-live="polite" aria-hidden="true">
+        <p class="fortune__label">Tu fortuna de hoy</p>
+        <p class="fortune__text"><strong>Tu suerte hoy:</strong> Alguien a 1 hora de distancia está pensando en ti ahora mismo (spoiler: soy yo).</p>
+        <span class="fortune__seal">Nº 14 · Diciembre</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("confeti");
+      const ctx = canvas.getContext("2d");
+      const cookie = document.getElementById("galleta");
+      const fortune = document.getElementById("mensaje");
+      const pista = document.getElementById("pista");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const TAU = Math.PI * 2;
+
+      let W = 0;
+      let H = 0;
+      let particles = [];
+      let motes = [];
+      let broken = false;
+      let revealTimer = 0;
+      let last = 0;
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.max(1, Math.round(W * dpr));
+        canvas.height = Math.max(1, Math.round(H * dpr));
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        buildMotes();
+      }
+
+      function buildMotes() {
+        motes = [];
+        const amount = reduceMotion ? 5 : 16;
+
+        for (let i = 0; i < amount; i += 1) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 0.8 + Math.random() * 1.8,
+            speed: 3 + Math.random() * 8,
+            drift: (Math.random() - 0.5) * 8,
+            alpha: 0.1 + Math.random() * 0.24,
+            phase: Math.random() * TAU
+          });
+        }
+      }
+
+      function burst() {
+        if (reduceMotion) return;
+
+        const cx = W / 2;
+        const cy = H / 2;
+        const colors = ["#c9a25f", "#e4c98d", "#7d1a33", "#f8ecd8", "#9c3450"];
+        const amount = 44;
+
+        for (let i = 0; i < amount; i += 1) {
+          const angle = Math.random() * TAU;
+          const speed = 60 + Math.random() * 250;
+          const type = i % 5 === 0 ? "heart" : "shard";
+
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 30,
+            y: cy + (Math.random() - 0.5) * 24,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 55,
+            size: 1.6 + Math.random() * 4,
+            rotation: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 8,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            type,
+            life: 1,
+            decay: 0.85 + Math.random() * 0.85
+          });
+        }
+      }
+
+      function update(dt, time) {
+        for (const mote of motes) {
+          mote.y -= mote.speed * dt;
+          mote.x += Math.sin(time * 0.7 + mote.phase) * mote.drift * dt;
+
+          if (mote.y < -6) {
+            mote.y = H + 6;
+            mote.x = Math.random() * W;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i -= 1) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 290 * dt;
+          p.vx *= 0.985;
+          p.rotation += p.vr * dt;
+          p.life -= p.decay * dt;
+
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function heartPath(size) {
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.32);
+        ctx.bezierCurveTo(0, 0, -size * 0.53, 0, -size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(-size * 0.53, size * 0.68, 0, size * 0.9, 0, size * 1.03);
+        ctx.bezierCurveTo(0, size * 0.9, size * 0.53, size * 0.68, size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(size * 0.53, 0, 0, 0, 0, size * 0.32);
+        ctx.closePath();
+      }
+
+      function render(time) {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const mote of motes) {
+          ctx.save();
+          ctx.globalAlpha = mote.alpha;
+          ctx.fillStyle = "#c9a25f";
+          ctx.beginPath();
+          ctx.arc(mote.x, mote.y, mote.size, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const p of particles) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+
+          if (p.type === "heart") {
+            heartPath(p.size * 2.1);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        if (!last) last = now;
+        let dt = (now - last) / 1000;
+        last = now;
+        dt = Math.min(dt, 0.05);
+
+        update(dt, now / 1000);
+        render(now / 1000);
+        window.requestAnimationFrame(loop);
+      }
+
+      function reveal() {
+        if (broken) return;
+
+        broken = true;
+        cookie.classList.add("is-broken");
+        cookie.disabled = true;
+        stage.classList.add("is-revealed");
+        burst();
+
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(() => {
+          fortune.classList.add("is-visible");
+          fortune.setAttribute("aria-hidden", "false");
+        }, reduceMotion ? 80 : 620);
+      }
+
+      cookie.addEventListener("click", reveal);
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      resize();
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

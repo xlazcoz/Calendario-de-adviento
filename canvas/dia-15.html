@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf4e8" />
+  <title>Día 15 · El botón de la verdad</title>
+  <style>
+    :root {
+      --cream: #fbf4e8;
+      --paper: #fffaf0;
+      --wine: #641026;
+      --wine-2: #7d1a33;
+      --wine-3: #9c3450;
+      --gold: #c9a25f;
+      --gold-2: #e4c98d;
+      --ink: #43222c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(140% 100% at 50% -20%, #fffdf7 0%, rgba(255, 253, 247, 0) 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(201, 162, 95, 0.26), transparent 62%),
+        var(--cream);
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: radial-gradient(rgba(100, 16, 38, 0.055) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.5vh, 12px);
+      height: 100%;
+      padding: clamp(11px, 2.5vh, 19px) clamp(12px, 4vw, 22px) clamp(11px, 2.3vh, 17px);
+    }
+
+    .head {
+      flex: none;
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.55vw, 0.6rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.58);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 5.1vw, 1.68rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding: clamp(12px, 3vh, 20px) clamp(14px, 4vw, 24px) clamp(8px, 2vh, 14px);
+      border: 1px solid rgba(201, 162, 95, 0.66);
+      border-radius: 10px;
+      background:
+        radial-gradient(90% 68% at 50% 18%, #fffdf8 0%, rgba(255, 253, 248, 0) 64%),
+        linear-gradient(180deg, #fffaf0 0%, #f8ecd7 100%);
+      box-shadow:
+        0 20px 42px -32px rgba(100, 16, 38, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    #corazones {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .question {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .question__eyebrow {
+      margin: 0 0 clamp(6px, 1.4vh, 10px);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.48rem, 1.5vw, 0.58rem);
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.5);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(2.1rem, 9.6vw, 3.15rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      color: var(--wine);
+    }
+
+    h2 em {
+      font-style: italic;
+      color: var(--wine-2);
+    }
+
+    .question__hint {
+      margin: clamp(6px, 1.4vh, 10px) 0 0;
+      font-size: clamp(0.72rem, 2.25vw, 0.84rem);
+      line-height: 1.45;
+      color: rgba(67, 34, 44, 0.66);
+    }
+
+    .actions {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: clamp(136px, 26vh, 184px);
+      flex: none;
+      margin-top: clamp(2px, 1vh, 7px);
+    }
+
+    .yes {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: clamp(146px, 49vw, 192px);
+      min-height: 62px;
+      padding: 0.7rem 1.4rem;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--gold-2);
+      border-radius: 999px;
+      background:
+        linear-gradient(135deg, #f2ddb0 0%, #e2c184 50%, #c9a25f 100%);
+      color: var(--wine);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(1.15rem, 4.8vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 16px 28px -15px rgba(54, 8, 20, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 0 0 5px rgba(251, 244, 232, 0.9),
+        0 0 0 6px rgba(201, 162, 95, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .yes:hover {
+      box-shadow:
+        0 18px 30px -15px rgba(54, 8, 20, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 0 5px rgba(251, 244, 232, 0.9),
+        0 0 0 8px rgba(201, 162, 95, 0.55);
+    }
+
+    .yes:active {
+      transform: translate(-50%, -50%) scale(0.97);
+    }
+
+    .yes:focus-visible {
+      outline: 2px solid var(--wine-3);
+      outline-offset: 6px;
+    }
+
+    .no {
+      position: absolute;
+      top: 14px;
+      left: 68%;
+      z-index: 4;
+      min-width: 86px;
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border: 1px solid rgba(201, 162, 95, 0.85);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.96);
+      color: var(--wine-2);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: clamp(0.64rem, 2.1vw, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 18px -14px rgba(100, 16, 38, 0.65);
+      transition: transform 0.16s ease, background 0.16s ease, opacity 0.25s ease;
+    }
+
+    .no:hover {
+      background: #fffdf8;
+      transform: scale(1.04);
+    }
+
+    .no:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .stage.is-answered .question,
+    .stage.is-answered .actions {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+
+    .stage.is-answered .no {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    .result {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 26px);
+      pointer-events: none;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    .result__card {
+      display: flex;
+      width: min(90%, 350px);
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(5px, 1.2vh, 9px);
+      padding: clamp(18px, 4.2vh, 27px) clamp(18px, 5vw, 28px);
+      border: 1px solid var(--gold);
+      background: rgba(255, 251, 242, 0.95);
+      text-align: center;
+      box-shadow:
+        0 28px 52px -32px rgba(54, 8, 20, 0.55),
+        inset 0 0 0 4px rgba(253, 248, 238, 0.85),
+        inset 0 0 0 5px rgba(201, 162, 95, 0.25);
+      transform: rotate(-1.2deg);
+      pointer-events: auto;
+      animation: cardIn 0.5s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: rotate(-4deg) scale(0.86); }
+      to { opacity: 1; transform: rotate(-1.2deg) scale(1); }
+    }
+
+    .result__heart {
+      font-size: clamp(2rem, 8.5vw, 2.8rem);
+      line-height: 0.9;
+      color: var(--wine-2);
+      text-shadow: 0 10px 24px rgba(100, 16, 38, 0.18);
+      animation: beat 1.6s ease-in-out infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.13); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.08); }
+      56% { transform: scale(1); }
+    }
+
+    .result__kicker {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(100, 16, 38, 0.5);
+    }
+
+    .result__title {
+      margin: 0;
+      font-size: clamp(1.34rem, 5.7vw, 1.8rem);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--wine);
+    }
+
+    .result__text {
+      margin: 0;
+      max-width: 18rem;
+      font-size: clamp(0.76rem, 2.4vw, 0.88rem);
+      line-height: 1.5;
+      color: rgba(67, 34, 44, 0.78);
+    }
+
+    .btn {
+      appearance: none;
+      min-height: 44px;
+      margin-top: clamp(2px, 0.8vh, 5px);
+      padding: 0.72rem 1.35rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(150deg, #7d1a33, #641026 72%);
+      color: #f8ecd8;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 10px 22px -14px rgba(100, 16, 38, 0.9),
+        inset 0 0 0 1px rgba(201, 162, 95, 0.58);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    @media (max-height: 430px) {
+      .stage {
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+
+      .actions {
+        height: 118px;
+      }
+
+      .question__hint {
+        display: none;
+      }
+
+      .result__card {
+        gap: 4px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .question,
+      .yes,
+      .no,
+      .btn,
+      .result__card,
+      .result__heart {
+        transition: none;
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <p class="kicker">Día 15 · Sinceridad total</p>
+      <h1>El botón <em>de la verdad</em></h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="corazones" aria-hidden="true"></canvas>
+
+      <div class="question" id="pregunta">
+        <p class="question__eyebrow">Una pregunta muy seria</p>
+        <h2>¿Me <em>quieres</em>?</h2>
+        <p class="question__hint">Elige con el corazón. Sin trampas.</p>
+      </div>
+
+      <div class="actions" id="acciones">
+        <button class="yes" id="si" type="button">SÍ</button>
+      </div>
+      <button class="no" id="no" type="button">NO</button>
+
+      <div class="result" id="resultado" role="status" aria-live="polite" hidden>
+        <div class="result__card">
+          <span class="result__heart" aria-hidden="true">♥</span>
+          <p class="result__kicker">Respuesta registrada</p>
+          <p class="result__title">Sabía que dirías que sí ♥</p>
+          <p class="result__text">Ahora ven y dimelo a la cara.</p>
+          <button class="btn" id="otra" type="button">Volver a preguntar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("corazones");
+      const ctx = canvas.getContext("2d");
+      const question = document.getElementById("pregunta");
+      const actions = document.getElementById("acciones");
+      const yes = document.getElementById("si");
+      const no = document.getElementById("no");
+      const result = document.getElementById("resultado");
+      const again = document.getElementById("otra");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const TAU = Math.PI * 2;
+      const DODGE_TEXTS = ["¡Casi!", "Ese no es", "Prueba el otro", "Error 404"];
+
+      let W = 0;
+      let H = 0;
+      let answered = false;
+      let dodges = 0;
+      let lastDodge = 0;
+      let hearts = [];
+      let motes = [];
+      let celebrateUntil = 0;
+      let lastHeart = 0;
+      let last = 0;
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.max(1, Math.round(W * dpr));
+        canvas.height = Math.max(1, Math.round(H * dpr));
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        buildMotes();
+      }
+
+      function buildMotes() {
+        motes = [];
+        const amount = reduceMotion ? 4 : 11;
+
+        for (let i = 0; i < amount; i += 1) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 0.8 + Math.random() * 1.6,
+            speed: 3 + Math.random() * 7,
+            drift: (Math.random() - 0.5) * 6,
+            alpha: 0.08 + Math.random() * 0.18,
+            phase: Math.random() * TAU
+          });
+        }
+      }
+
+      function heartPath(size) {
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.32);
+        ctx.bezierCurveTo(0, 0, -size * 0.53, 0, -size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(-size * 0.53, size * 0.68, 0, size * 0.9, 0, size * 1.03);
+        ctx.bezierCurveTo(0, size * 0.9, size * 0.53, size * 0.68, size * 0.53, size * 0.35);
+        ctx.bezierCurveTo(size * 0.53, 0, 0, 0, 0, size * 0.32);
+        ctx.closePath();
+      }
+
+      function drawHeart(x, y, size, color, rotation, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation || 0);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        heartPath(size);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnHeart() {
+        const colors = ["#9c3450", "#c9a25f", "#e4c98d", "#b4516b", "#f4e2c5"];
+        const fromBottom = Math.random() > 0.32;
+        const x = Math.random() * W;
+        const y = fromBottom ? H + 18 : Math.random() * H;
+
+        hearts.push({
+          x,
+          y,
+          size: 7 + Math.random() * 14,
+          vx: (Math.random() - 0.5) * 24,
+          vy: -(28 + Math.random() * 55),
+          rotation: (Math.random() - 0.5) * 0.8,
+          vr: (Math.random() - 0.5) * 1.1,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.55 + Math.random() * 0.4,
+          sway: Math.random() * TAU,
+          life: 1,
+          decay: 0.1 + Math.random() * 0.1
+        });
+      }
+
+      function burstHearts() {
+        const amount = reduceMotion ? 8 : 26;
+        const cx = W / 2;
+        const cy = H * 0.48;
+
+        for (let i = 0; i < amount; i += 1) {
+          const angle = Math.random() * TAU;
+          const speed = 60 + Math.random() * 180;
+          hearts.push({
+            x: cx + (Math.random() - 0.5) * 24,
+            y: cy + (Math.random() - 0.5) * 20,
+            size: 5 + Math.random() * 10,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 45,
+            rotation: (Math.random() - 0.5) * 0.9,
+            vr: (Math.random() - 0.5) * 2.4,
+            color: i % 3 === 0 ? "#c9a25f" : (i % 2 === 0 ? "#9c3450" : "#e4c98d"),
+            alpha: 0.95,
+            sway: Math.random() * TAU,
+            life: 1,
+            decay: 0.45 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function update(dt, time) {
+        for (const mote of motes) {
+          mote.y -= mote.speed * dt;
+          mote.x += Math.sin(time * 0.7 + mote.phase) * mote.drift * dt;
+
+          if (mote.y < -5) {
+            mote.y = H + 5;
+            mote.x = Math.random() * W;
+          }
+        }
+
+        if (answered && time * 1000 < celebrateUntil && performance.now() - lastHeart > 150) {
+          lastHeart = performance.now();
+          spawnHeart();
+        }
+
+        for (let i = hearts.length - 1; i >= 0; i -= 1) {
+          const h = hearts[i];
+          h.x += (h.vx + Math.sin(time * 1.6 + h.sway) * 16) * dt;
+          h.y += h.vy * dt;
+          h.vy += 38 * dt;
+          h.vx *= 0.99;
+          h.rotation += h.vr * dt;
+          h.life -= h.decay * dt;
+
+          if (h.life <= 0 || h.y < -50 || h.y > H + 60) {
+            hearts.splice(i, 1);
+          }
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const mote of motes) {
+          ctx.save();
+          ctx.globalAlpha = mote.alpha;
+          ctx.fillStyle = "#c9a25f";
+          ctx.beginPath();
+          ctx.arc(mote.x, mote.y, mote.size, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const h of hearts) {
+          drawHeart(h.x, h.y, h.size, h.color, h.rotation, Math.max(0, h.life) * h.alpha);
+        }
+      }
+
+      function loop(now) {
+        if (!last) last = now;
+        let dt = (now - last) / 1000;
+        last = now;
+        dt = Math.min(dt, 0.05);
+
+        update(dt, now / 1000);
+        render();
+        window.requestAnimationFrame(loop);
+      }
+
+      function placeNoRandom() {
+        const area = stage.getBoundingClientRect();
+        const width = no.offsetWidth || 90;
+        const height = no.offsetHeight || 44;
+        const maxX = Math.max(8, area.width - width - 10);
+        const maxY = Math.max(8, area.height - height - 10);
+
+        const yesBox = yes.getBoundingClientRect();
+        const yesArea = {
+          left: yesBox.left - area.left - 10,
+          top: yesBox.top - area.top - 10,
+          right: yesBox.right - area.left + 10,
+          bottom: yesBox.bottom - area.top + 10
+        };
+
+        const questionBox = question.querySelector("h2").getBoundingClientRect();
+        const questionArea = {
+          left: questionBox.left - area.left - 12,
+          top: questionBox.top - area.top - 12,
+          right: questionBox.right - area.left + 12,
+          bottom: questionBox.bottom - area.top + 12
+        };
+
+        function overlapsAt(posX, posY) {
+          const overlapsYes =
+            posX < yesArea.right &&
+            posX + width > yesArea.left &&
+            posY < yesArea.bottom &&
+            posY + height > yesArea.top;
+
+          const overlapsQuestion =
+            posX < questionArea.right &&
+            posX + width > questionArea.left &&
+            posY < questionArea.bottom &&
+            posY + height > questionArea.top;
+
+          return overlapsYes || overlapsQuestion;
+        }
+
+        let x = 10;
+        let y = 10;
+        let found = false;
+
+        for (let i = 0; i < 80; i += 1) {
+          x = 10 + Math.random() * maxX;
+          y = 10 + Math.random() * maxY;
+
+          if (!overlapsAt(x, y)) {
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          for (let posY = 10; posY <= maxY && !found; posY += 16) {
+            for (let posX = 10; posX <= maxX; posX += 16) {
+              if (!overlapsAt(posX, posY)) {
+                x = posX;
+                y = posY;
+                found = true;
+                break;
+              }
+            }
+          }
+        }
+
+        no.style.left = Math.round(x) + "px";
+        no.style.top = Math.round(y) + "px";
+      }
+
+      function resetNo() {
+        no.textContent = "NO";
+        dodges = 0;
+        no.style.left = "";
+        no.style.top = "";
+
+        window.requestAnimationFrame(() => {
+          const area = stage.getBoundingClientRect();
+          const width = no.offsetWidth || 90;
+          no.style.left = Math.max(10, area.width - width - 16) + "px";
+          no.style.top = "16px";
+        });
+      }
+
+      function dodge(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        if (answered) return;
+
+        const now = performance.now();
+        if (now - lastDodge < 140) return;
+        lastDodge = now;
+
+        no.textContent = DODGE_TEXTS[dodges % DODGE_TEXTS.length];
+        dodges += 1;
+        placeNoRandom();
+      }
+
+      function answerYes() {
+        if (answered) return;
+
+        answered = true;
+        stage.classList.add("is-answered");
+        result.hidden = false;
+        celebrateUntil = performance.now() + 2600;
+        burstHearts();
+
+        window.setTimeout(() => {
+          again.focus({ preventScroll: true });
+        }, 80);
+      }
+
+      function restart() {
+        answered = false;
+        hearts = [];
+        stage.classList.remove("is-answered");
+        result.hidden = true;
+        resetNo();
+        window.setTimeout(() => yes.focus({ preventScroll: true }), 80);
+      }
+
+      no.addEventListener("pointerdown", dodge);
+      no.addEventListener("touchstart", dodge, { passive: false });
+      no.addEventListener("click", dodge);
+
+      yes.addEventListener("click", answerYes);
+      again.addEventListener("click", restart);
+
+      window.addEventListener("resize", () => {
+        if (!answered) resetNo();
+      });
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(stage);
+      }
+      window.addEventListener("resize", resize);
+
+      resize();
+      resetNo();
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+[
+  {
+    "dia": 1,
+    "titulo": "El primer copo",
+    "tipo": "imagen",
+    "mensaje": "Día 1. Empieza la cuenta atrás oficial para vernos. He creado esta playlist para las 4 horas de carretera al pueblo. Tienes prohibido dejarla vacía: entra y mete las canciones que quieras cantar a gritos en el coche.",
+    "recurso": "assets/dia-01.svg",
+    "enlaceUrl": " https://music.youtube.com/playlist?list=PLTgpt97R6oAc&jct=5fDMU9OYucoV8VjJ65LuVQ",
+    "enlaceTexto": "Abrir nuestra playlist"
+  },
+  {
+    "dia": 2,
+    "titulo": "Atrapa corazones",
+    "tipo": "canvas",
+    "mensaje": "Atrapa todos los corazones que puedas antes de que se acabe el tiempo. Cada punto es un beso guardado para el día 4.",
+    "recurso": "canvas/dia-02.html"
+  },
+  {
+    "dia": 3,
+    "titulo": "Boletín de noticias",
+    "tipo": "canvas",
+    "mensaje": "Última hora en el informativo de diciembre:",
+    "recurso": "canvas/dia-03.html"
+  },
+  {
+    "dia": 4,
+    "titulo": "¡Es hoy, es hoy!",
+    "tipo": "video",
+    "mensaje": "¡POR FIN! Se acabó la espera. Hoy toca carretera, pueblo y estar juntos hasta el día 8.",
+    "recurso": "assets/es-hoy.mp4"
+  },
+  {
+    "dia": 5,
+    "titulo": "Ruleta de planes",
+    "tipo": "canvas",
+    "mensaje": "Hoy manda el azar. Gira la ruleta y hacemos lo que salga sin quejas:",
+    "recurso": "canvas/dia-05.html"
+  },
+  {
+    "dia": 6,
+    "titulo": "Ticket de cine VIP",
+    "tipo": "canvas",
+    "mensaje": "Válido para hoy por la noche. Guárdalo bien, que hoy mandas tú. Elije la peli y la descargo en netflix para poder verla juntos.",
+    "recurso": "canvas/dia-06.html"
+  },
+  {
+    "dia": 7,
+    "titulo": "Sesión de fotos en el pueblo",
+    "tipo": "texto",
+    "mensaje": "Misión de hoy: Sesión de fotos improvisada por el pueblo.\n\nTenemos que sacar sí o sí:\n• 1 foto aesthetic\n• 1 foto haciendo el tonto\n• 1 selfie abrazados\n• 1 foto robada sin que el otro se dé cuenta.",
+    "recurso": null
+  },
+  {
+    "dia": 8,
+    "titulo": "Vuelta a la realidad",
+    "tipo": "imagen",
+    "mensaje": "Se acabó lo bueno por ahora... Vuelta a la realidad después de unos días increíbles. Gracias por este puente.",
+    "recurso": "assets/perro-triste.jpg"
+  },
+  {
+    "dia": 9,
+    "titulo": "Dosis de ternura",
+    "tipo": "imagen",
+    "mensaje": "Primer día sin vernos de nuevo. Como no puedo darte un abrazo ahora mismo, te mando esto para alegrarte el día.",
+    "recurso": "assets/abrazo.png"
+  },
+  {
+    "dia": 10,
+    "titulo": "Misión: Carretera hacia ti",
+    "tipo": "canvas",
+    "mensaje": "Esquiva el tráfico y haz esa hora de carretera para llegar a verme sin ni un rasguño.",
+    "recurso": "canvas/dia-10.html"
+  },
+  {
+    "dia": 11,
+    "titulo": "Once de diciembre",
+    "tipo": "texto",
+    "mensaje": "11 de diciembre. Es un día normal cualquiera en el calendario, de esos en los que no pasa nada especial. Pero desde que estás tú, hasta las cosas más simples tienen otro color. Me encanta saber que, aunque hoy estemos cada uno a lo suyo, estás ahí.",
+    "recurso": null,
+    "maquina": true,
+    "maquinaMs": 44
+  },
+  {
+    "dia": 12,
+    "titulo": "Teletransporte de emergencia",
+    "tipo": "canvas",
+    "mensaje": "Distancia actual: 1 hora de coche (3 en bus). Pulsa el botón para activar el teletransporte de emergencia.",
+    "recurso": "canvas/dia-12.html"
+  },
+  {
+    "dia": 13,
+    "titulo": "Luces en la calle",
+    "tipo": "texto",
+    "mensaje": "Cae la noche y se encienden las luces de diciembre por toda la calle. Es imposible mirarlas sin pensar en lo bien que estaría caminar por aquí contigo ahora mismo, contigo de la mano.",
+    "recurso": null,
+    "maquina": true
+  },
+  {
+    "dia": 14,
+    "titulo": "Galleta de la suerte",
+    "tipo": "canvas",
+    "mensaje": "Toca la galleta para romperla y descubrir tu mensaje de hoy.",
+    "recurso": "canvas/dia-14.html"
+  },
+  {
+    "dia": 15,
+    "titulo": "El botón de la verdad",
+    "tipo": "canvas",
+    "mensaje": "Responde con total sinceridad...",
+    "recurso": "canvas/dia-15.html"
+  },
+  {
+    "dia": 16,
+    "titulo": "Recuerdo del puente",
+    "tipo": "canvas",
+    "mensaje": "Resuelve el puzle para desbloquear uno de nuestros mejores momentos del puente.",
+    "recurso": "canvas/dia-16.html"
+  },
+  {
+    "dia": 17,
+    "titulo": "Próximo destino: ITALIA",
+    "tipo": "imagen",
+    "mensaje": "Este diciembre no pasamos las Navidades juntos, pero apunta este sitio en nuestra lista de pendientes. Próximo gran objetivo juntos: ITALIA.",
+    "recurso": "assets/italia.png"
+  },
+  {
+    "dia": 18,
+    "titulo": "Juego de memoria",
+    "tipo": "canvas",
+    "mensaje": "Encuentra las 3 parejas lo más rápido que puedas.",
+    "recurso": "canvas/dia-18.html"
+  },
+  {
+    "dia": 19,
+    "titulo": "Tres deseos para ti",
+    "tipo": "texto",
+    "mensaje": "Se acercan las fiestas y estos son mis tres deseos para ti:\n\n1. Que nunca te falten motivos para sonreír.\n2. Que disfrutes cada día al máximo.\n3. Que el año que viene sigamos sumando momentos juntos.",
+    "recurso": null,
+    "maquina": true
+  },
+  {
+    "dia": 20,
+    "titulo": "Sorteo de abrazos",
+    "tipo": "canvas",
+    "mensaje": "Has desbloqueado un pase especial:",
+    "recurso": "canvas/dia-20.html"
+  },
+  {
+    "dia": 21,
+    "titulo": "Rasca y gana digital",
+    "tipo": "canvas",
+    "mensaje": "Pasa el dedo por encima para descubrir tu premio escondido.",
+    "recurso": "canvas/dia-21.html"
+  },
+  {
+    "dia": 22,
+    "titulo": "Termómetro de ganas",
+    "tipo": "canvas",
+    "mensaje": "Desliza la barra para medir cuántas ganas tienes de que pasen las fiestas y volver a vernos:",
+    "recurso": "canvas/dia-22.html"
+  },
+  {
+    "dia": 23,
+    "titulo": "Buzón de planes",
+    "tipo": "canvas",
+    "mensaje": "Como mañana es el último día del calendario, hoy te toca pedir a ti. Escribe aquí un plan que quieras hacer sí o sí en enero o algo que desees o quieras mucho:",
+    "recurso": "canvas/dia-23.html"
+  },
+  {
+    "dia": 24,
+    "titulo": "Feliz Navidad",
+    "tipo": "texto",
+    "mensaje": "Llegamos. 24 días, 24 casillas. Quería cerrar este calendario diciéndote lo increíble que ha sido este mes contigo. Desde los nervios de la cuenta atrás, nuestros días juntos del 4 al 8 en el pueblo, hasta cada mensaje para hacer más corta esa hora de carretera que nos separa. Hoy toca pasar Nochebuena cada uno por su lado, pero no cambia nada: eres mi mejor regalo de este año y lo mejor que me ha pasado. Feliz Navidad, disfruta muchísimo hoy y prepárate, que en nada nos volvemos a ver.",
+    "recurso": null,
+    "maquina": true
+  }
+]
