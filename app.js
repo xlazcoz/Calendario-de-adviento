@@ -150,6 +150,7 @@
         enlaceTexto: day.enlaceTexto ? String(day.enlaceTexto) : null,
         enlaceUrl: day.enlaceUrl ? String(day.enlaceUrl) : null,
         maquina: day.maquina === true,
+        mostrarCanvasTrasMensaje: day.mostrarCanvasTrasMensaje === true,
         maquinaMs: Number.isFinite(day.maquinaMs)
           ? Math.min(120, Math.max(12, day.maquinaMs))
           : 22,
@@ -376,7 +377,15 @@
     els.modalTitle.textContent = day.titulo;
     renderMessage(day);
 
-    els.modalBody.replaceChildren(buildContent(day));
+    if (day.mostrarCanvasTrasMensaje && day.tipo === "canvas" && typing) {
+      els.modalBody.replaceChildren();
+      typing.onFinish = () => {
+        if (activeDayNumber !== day.dia || !els.modal.classList.contains("is-open")) return;
+        els.modalBody.replaceChildren(buildContent(day));
+      };
+    } else {
+      els.modalBody.replaceChildren(buildContent(day));
+    }
 
     els.modal.classList.add("is-open");
     els.modal.setAttribute("aria-hidden", "false");
@@ -476,12 +485,13 @@
   function finishTyping() {
     if (!typing) return;
 
-    const { el, text, timer } = typing;
+    const { el, text, timer, onFinish } = typing;
     window.clearTimeout(timer);
     el.textContent = text;
     el.classList.remove("is-typing");
     el.removeAttribute("title");
     typing = null;
+    if (onFinish) onFinish();
   }
 
   function stopTyping() {

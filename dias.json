@@ -74,11 +74,12 @@
   {
     "dia": 11,
     "titulo": "Once de diciembre",
-    "tipo": "texto",
+    "tipo": "canvas",
     "mensaje": "Es un día normal cualquiera en el calendario, de esos en los que no pasa nada especial. Pero desde que estás tú, hasta las cosas más simples tienen otro color. Me encanta saber que, aunque hoy estemos cada uno a lo suyo, estás ahí.",
-    "recurso": null,
+    "recurso": "canvas/dia-11.html",
     "maquina": true,
-    "maquinaMs": 44
+    "maquinaMs": 44,
+    "mostrarCanvasTrasMensaje": true
   },
   {
     "dia": 12,
@@ -90,10 +91,11 @@
   {
     "dia": 13,
     "titulo": "Luces en la calle",
-    "tipo": "texto",
-    "mensaje": "Cae la noche y se encienden las luces de diciembre por toda la calle. Es imposible mirarlas sin pensar en lo bien que estaría caminar por aquí contigo ahora mismo, contigo de la mano.",
-    "recurso": null,
-    "maquina": true
+    "tipo": "canvas",
+    "mensaje": "Cae la noche y se encienden las luces de navidad por toda la calle. Es imposible mirarlas sin pensar en lo bien que estaría caminar por aquí contigo ahora mismo, contigo de la mano.",
+    "recurso": "canvas/dia-13.html",
+    "maquina": true,
+    "mostrarCanvasTrasMensaje": true
   },
   {
     "dia": 14,
@@ -133,10 +135,12 @@
   {
     "dia": 19,
     "titulo": "Tres deseos para ti",
-    "tipo": "texto",
+    "tipo": "canvas",
     "mensaje": "Se acercan las fiestas y estos son mis tres deseos para ti:\n\n1. Que nunca te falten motivos para sonreír.\n2. Que disfrutes cada día al máximo.\n3. Que el año que viene sigamos sumando momentos juntos.",
-    "recurso": null,
-    "maquina": true
+    "recurso": "canvas/dia-19.html",
+    "maquina": true,
+    "maquinaMs": 12,
+    "mostrarCanvasTrasMensaje": true
   },
   {
     "dia": 20,
@@ -169,9 +173,10 @@
   {
     "dia": 24,
     "titulo": "Feliz Navidad",
-    "tipo": "texto",
-    "mensaje": "Llegamos. 24 días, 24 casillas. Quería cerrar este calendario diciéndote lo increíble que ha sido este mes contigo. Desde los nervios de la cuenta atrás, nuestros días juntos del 4 al 8 en el pueblo, hasta cada mensaje para hacer más corta esa hora de carretera que nos separa. Hoy toca pasar Nochebuena cada uno por su lado, pero no cambia nada: eres mi mejor regalo de este año y lo mejor que me ha pasado. Feliz Navidad, disfruta muchísimo hoy y prepárate, que en nada nos volvemos a ver.",
-    "recurso": null,
-    "maquina": true
+    "tipo": "canvas",
+    "mensaje": "Llegamos. 24 días, 24 casillas. Quería cerrar este calendario diciéndote lo increíble que ha sido este mes contigo. Desde los nervios de la cuenta atrás, nuestros días juntos en el pueblo, hasta cada mensaje para hacer más corta esa distancia que nos separa. Hoy toca pasar Nochebuena cada uno por su lado, pero no cambia nada: eres mi mejor regalo de este año y lo mejor que me ha pasado. Feliz Navidad, disfruta muchísimo hoy y prepárate, que en nada nos volvemos a ver.",
+    "recurso": "canvas/dia-24.html",
+    "maquina": true,
+    "mostrarCanvasTrasMensaje": true
   }
 ]

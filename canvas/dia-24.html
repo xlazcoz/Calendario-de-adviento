@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f0309" />
+  <title>Día 24 · Recuerdos de Nochebuena</title>
+  <style>
+    :root {
+      --wine: #641026;
+      --wine-deep: #1f0309;
+      --cream: #fbf4e8;
+      --gold: #c9a25f;
+      --gold-light: #efd59c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      color: var(--cream);
+      background: radial-gradient(circle at 50% 35%, #4a0a19 0%, #1f0309 100%);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scene {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(6px, 1.4vh, 10px);
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(9px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(9px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 35%, #4a0a19 0%, #1f0309 100%);
+      isolation: isolate;
+    }
+
+    .snow,
+    .effects {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .snow {
+      z-index: 0;
+    }
+
+    .heading,
+    .table,
+    .footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .heading {
+      padding: 2px 6px 0;
+      text-align: center;
+    }
+
+    .heading__eyebrow {
+      margin: 0;
+      color: var(--gold-light);
+      font: 600 clamp(0.52rem, 1.8vw, 0.62rem)/1.3 system-ui, sans-serif;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .heading__title {
+      margin: 3px 0 2px;
+      color: var(--cream);
+      font-size: clamp(1rem, 4vw, 1.35rem);
+      font-weight: 500;
+      line-height: 1.15;
+      text-shadow: 0 2px 20px rgba(201, 162, 95, 0.2);
+    }
+
+    .heading__hint {
+      margin: 0;
+      color: rgba(251, 244, 232, 0.72);
+      font: 500 clamp(0.58rem, 1.9vw, 0.68rem)/1.35 system-ui, sans-serif;
+      letter-spacing: 0.025em;
+    }
+
+    .table {
+      display: block;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid rgba(201, 162, 95, 0.45);
+      border-radius: 48% / 42%;
+      outline: none;
+      background:
+        radial-gradient(ellipse at 50% 44%, rgba(119, 39, 43, 0.58), rgba(54, 10, 23, 0.56) 72%),
+        repeating-linear-gradient(3deg, transparent 0 16px, rgba(201, 162, 95, 0.025) 17px, transparent 18px);
+      box-shadow:
+        inset 0 0 0 5px rgba(201, 162, 95, 0.055),
+        inset 0 0 45px rgba(17, 1, 7, 0.42),
+        0 10px 24px rgba(0, 0, 0, 0.18);
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .table:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 3px;
+    }
+
+    .pile {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .pile[hidden] {
+      display: none;
+    }
+
+    .envelope {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(58vw, 220px);
+      aspect-ratio: 1.48;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 12px 18px rgba(13, 1, 6, 0.48));
+      perspective: 700px;
+      pointer-events: none;
+    }
+
+    .envelope__body,
+    .envelope__letter,
+    .envelope__front,
+    .envelope__flap {
+      position: absolute;
+      inset: 0;
+    }
+
+    .envelope__body {
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      background: linear-gradient(145deg, #fff8eb, #e9d8b8);
+    }
+
+    .envelope__letter {
+      inset: 8% 12% 13%;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 5px;
+      border: 1px solid rgba(201, 162, 95, 0.7);
+      background: var(--cream);
+      color: var(--wine);
+      text-align: center;
+    }
+
+    .envelope__letter span:first-child {
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+
+    .envelope__letter span:last-child {
+      font: 600 0.62rem/1.3 system-ui, sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .envelope__front {
+      clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+      background: linear-gradient(145deg, #f8edda, #e8d4af);
+      border: 1px solid rgba(201, 162, 95, 0.9);
+    }
+
+    .envelope__flap {
+      z-index: 1;
+      clip-path: polygon(0 0, 100% 0, 50% 61%);
+      transform-origin: 50% 0;
+      background: linear-gradient(165deg, #fff8ea, #e7d0a6);
+      transition: transform 450ms cubic-bezier(0.2, 0.7, 0.25, 1);
+      backface-visibility: visible;
+    }
+
+    .envelope__seal {
+      position: absolute;
+      z-index: 2;
+      top: 47%;
+      left: 50%;
+      display: grid;
+      width: 31px;
+      aspect-ratio: 1;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255, 232, 179, 0.8);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e8c879, #9f682d);
+      color: #fff3d4;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(74, 10, 25, 0.35);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .envelope.is-opening {
+      animation: envelope-open 680ms ease-in forwards;
+    }
+
+    .envelope.is-opening .envelope__flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope.is-opening .envelope__seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    @keyframes envelope-open {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      45% {
+        opacity: 1;
+        transform: translate(-50%, -55%) scale(1.06);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -65%) scale(0.9);
+      }
+    }
+
+    .polaroid {
+      position: absolute;
+      top: 49%;
+      left: 50%;
+      width: min(65vw, 230px);
+      height: min(52vh, 255px);
+      max-height: calc(100% - 18px);
+      --card-inset: clamp(8px, 2.2vw, 11px);
+      --caption-space: 25px;
+      padding: var(--card-inset) var(--card-inset) var(--caption-space);
+      border: 1px solid var(--gold);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.62), transparent 38%),
+        var(--cream);
+      box-shadow:
+        0 12px 25px rgba(13, 1, 6, 0.42),
+        0 2px 4px rgba(13, 1, 6, 0.28);
+      opacity: 0;
+      transform: translate(-50%, -155%) scale(1.35);
+      transform-origin: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .polaroid.is-falling {
+      animation: deal-card 920ms cubic-bezier(0.2, 0.72, 0.24, 1) forwards;
+    }
+
+    .polaroid.is-landed {
+      opacity: 1;
+      transform:
+        translate(-50%, -50%)
+        translate(var(--land-x), var(--land-y))
+        rotate(var(--land-angle));
+      will-change: auto;
+    }
+
+    .polaroid__photo {
+      position: absolute;
+      inset: var(--card-inset) var(--card-inset) var(--caption-space);
+      display: block;
+      width: auto;
+      height: auto;
+      border: 1px solid rgba(201, 162, 95, 0.65);
+      object-fit: cover;
+      background: #e9ddc9;
+    }
+
+    .polaroid__photo[hidden],
+    .placeholder[hidden] {
+      display: none;
+    }
+
+    .placeholder {
+      position: absolute;
+      inset: var(--card-inset) var(--card-inset) var(--caption-space);
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 7px;
+      padding: 12px;
+      border: 1px solid rgba(201, 162, 95, 0.65);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(201, 162, 95, 0.22), transparent 55%),
+        repeating-linear-gradient(135deg, rgba(100, 16, 38, 0.025) 0 1px, transparent 1px 8px),
+        #f4e9d8;
+      color: var(--wine);
+      text-align: center;
+    }
+
+    .placeholder__ornament {
+      display: grid;
+      width: 38px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(201, 162, 95, 0.75);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 1.25rem;
+      box-shadow: inset 0 0 0 4px rgba(201, 162, 95, 0.08);
+    }
+
+    .placeholder__title {
+      margin: 0;
+      font-size: clamp(1rem, 3.8vw, 1.28rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .placeholder__subtitle {
+      margin: 0;
+      color: rgba(100, 16, 38, 0.72);
+      font: 500 clamp(0.62rem, 2.1vw, 0.76rem)/1.35 system-ui, sans-serif;
+    }
+
+    .polaroid__caption {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      left: 7px;
+      overflow: hidden;
+      color: rgba(100, 16, 38, 0.68);
+      font: 600 0.52rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.11em;
+      text-align: center;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @keyframes deal-card {
+      0% {
+        opacity: 0;
+        transform:
+          translate(-50%, -165%)
+          translate(var(--start-x), -18px)
+          rotate(var(--flight-angle))
+          scale(1.35);
+      }
+
+      55% {
+        opacity: 1;
+        transform:
+          translate(-50%, -48%)
+          translate(var(--land-x), calc(var(--land-y) - 9px))
+          rotate(calc(var(--land-angle) + 2deg))
+          scale(1.02);
+      }
+
+      78% {
+        transform:
+          translate(-50%, -52%)
+          translate(var(--land-x), var(--land-y))
+          rotate(calc(var(--land-angle) - 1deg))
+          scale(0.99);
+      }
+
+      100% {
+        opacity: 1;
+        transform:
+          translate(-50%, -50%)
+          translate(var(--land-x), var(--land-y))
+          rotate(var(--land-angle))
+          scale(1);
+      }
+    }
+
+    .footer {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      padding-bottom: 1px;
+      text-align: center;
+    }
+
+    .progress {
+      min-height: 0.8rem;
+      margin: 0;
+      color: rgba(251, 244, 232, 0.68);
+      font: 500 0.58rem/1.35 system-ui, sans-serif;
+      letter-spacing: 0.07em;
+    }
+
+    .effects {
+      z-index: 4;
+    }
+
+    @media (max-height: 430px) {
+      .scene {
+        gap: 4px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      .heading__title {
+        margin: 1px 0;
+        font-size: 0.92rem;
+      }
+
+      .heading__hint {
+        font-size: 0.54rem;
+      }
+
+      .polaroid {
+        width: min(52vw, 185px);
+        height: min(52vh, 190px);
+        --card-inset: 6px;
+        --caption-space: 20px;
+        padding: var(--card-inset) var(--card-inset) var(--caption-space);
+      }
+
+      .placeholder {
+        gap: 4px;
+      }
+
+      .placeholder__ornament {
+        width: 28px;
+        font-size: 1rem;
+      }
+
+      .polaroid__caption {
+        bottom: 5px;
+        font-size: 0.46rem;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .envelope.is-opening {
+        animation-duration: 0.01ms;
+      }
+
+      .envelope__flap,
+      .envelope__seal {
+        transition-duration: 0.01ms;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+      }
+
+      .polaroid.is-falling {
+        animation-duration: 0.01ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+    <header class="heading">
+      <p class="heading__eyebrow">24 · Nochebuena</p>
+      <h1 class="heading__title">Recuerdos sobre la mesa</h1>
+      <p class="heading__hint" id="hint">Pulsa el sobre para descubrir la sorpresa</p>
+    </header>
+
+    <button class="table" id="table" type="button" aria-label="Pulsa el sobre cerrado para ver tus recuerdos" aria-expanded="false">
+      <span class="pile" id="pile" aria-hidden="true" hidden></span>
+      <span class="envelope" id="envelope" aria-hidden="true">
+        <span class="envelope__body"></span>
+        <span class="envelope__letter">
+          <span>✦</span>
+          <span>Un recuerdo para ti</span>
+        </span>
+        <span class="envelope__front"></span>
+        <span class="envelope__flap"></span>
+        <span class="envelope__seal">♥</span>
+      </span>
+    </button>
+
+    <footer class="footer">
+      <p class="progress" id="progress" aria-live="polite">Tu sorpresa te espera</p>
+    </footer>
+
+    <canvas class="effects" id="effects" aria-hidden="true"></canvas>
+  </main>
+
+  <script>
+    (() => {
+      const scene = document.getElementById("scene");
+      const table = document.getElementById("table");
+      const pile = document.getElementById("pile");
+      const envelope = document.getElementById("envelope");
+      const hint = document.getElementById("hint");
+      const progress = document.getElementById("progress");
+      const snowCanvas = document.getElementById("snow");
+      const snowContext = snowCanvas.getContext("2d");
+      const effectsCanvas = document.getElementById("effects");
+      const effectsContext = effectsCanvas.getContext("2d");
+      const photos = Array.from({ length: 6 }, (_, index) => ({
+        number: index + 1,
+        src: `../assets/recuerdo-${String(index + 1).padStart(2, "0")}.jpg`,
+      }));
+      const snowflakes = [];
+      let sparks = [];
+      let confetti = [];
+      let hearts = [];
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let nextPhoto = 0;
+      let landedPhotos = 0;
+      let stackComplete = false;
+      let envelopeOpened = false;
+      let envelopeOpening = false;
+      let autoTimer = 0;
+      let previousTime = 0;
+
+      const random = (min, max) => min + Math.random() * (max - min);
+      const fireworkColors = ["#ffd700", "#ffcf70", "#c9a25f", "#c92b50", "#8d1635"];
+
+      function createSnowflake(startAnywhere) {
+        return {
+          x: random(0, width),
+          y: startAnywhere ? random(0, height) : random(-height * 0.2, 0),
+          radius: random(0.7, 2.1),
+          speed: random(0.24, 0.95),
+          drift: random(0.12, 0.55),
+          phase: random(0, Math.PI * 2),
+          alpha: random(0.25, 0.78),
+        };
+      }
+
+      function resizeCanvas(canvas, context) {
+        const bounds = scene.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
+
+      function resize() {
+        resizeCanvas(snowCanvas, snowContext);
+        resizeCanvas(effectsCanvas, effectsContext);
+        const count = Math.min(90, Math.max(28, Math.round((width * height) / 5500)));
+        while (snowflakes.length < count) snowflakes.push(createSnowflake(true));
+        while (snowflakes.length > count) snowflakes.pop();
+      }
+
+      function drawSnow(time, step) {
+        snowContext.clearRect(0, 0, width, height);
+        snowflakes.forEach((flake) => {
+          flake.y += flake.speed * step;
+          flake.x += Math.sin(time * 0.0007 + flake.phase) * flake.drift * step;
+          if (flake.y > height + flake.radius) {
+            flake.y = -flake.radius;
+            flake.x = random(0, width);
+          }
+          if (flake.x < 0) flake.x = width;
+          if (flake.x > width) flake.x = 0;
+
+          snowContext.beginPath();
+          snowContext.fillStyle = `rgba(251, 244, 232, ${flake.alpha})`;
+          snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+          snowContext.fill();
+        });
+      }
+
+      function drawHeart(context, x, y, size, color, alpha) {
+        context.save();
+        context.globalAlpha = alpha;
+        context.fillStyle = color;
+        context.shadowColor = color;
+        context.shadowBlur = size * 1.8;
+        context.beginPath();
+        context.moveTo(x, y + size * 0.34);
+        context.bezierCurveTo(x - size * 1.2, y - size * 0.2, x - size * 0.8, y - size, x, y - size * 0.44);
+        context.bezierCurveTo(x + size * 0.8, y - size, x + size * 1.2, y - size * 0.2, x, y + size * 0.34);
+        context.fill();
+        context.restore();
+      }
+
+      function drawEffects(step) {
+        effectsContext.clearRect(0, 0, width, height);
+
+        for (let index = sparks.length - 1; index >= 0; index -= 1) {
+          const spark = sparks[index];
+          spark.x += spark.vx * step;
+          spark.y += spark.vy * step;
+          spark.vy += 0.025 * step;
+          spark.vx *= 0.985;
+          spark.vy *= 0.985;
+          spark.life -= 0.018 * step;
+          if (spark.life <= 0) {
+            sparks.splice(index, 1);
+            continue;
+          }
+
+          effectsContext.globalAlpha = Math.min(spark.life, 1);
+          effectsContext.fillStyle = spark.color;
+          effectsContext.shadowColor = spark.color;
+          effectsContext.shadowBlur = 9;
+          effectsContext.beginPath();
+          effectsContext.arc(spark.x, spark.y, spark.radius * spark.life, 0, Math.PI * 2);
+          effectsContext.fill();
+        }
+
+        for (let index = confetti.length - 1; index >= 0; index -= 1) {
+          const piece = confetti[index];
+          piece.x += piece.vx * step;
+          piece.y += piece.vy * step;
+          piece.vy += 0.035 * step;
+          piece.vx *= 0.992;
+          piece.rotation += piece.spin * step;
+          piece.life -= 0.012 * step;
+          if (piece.life <= 0) {
+            confetti.splice(index, 1);
+            continue;
+          }
+
+          effectsContext.save();
+          effectsContext.globalAlpha = Math.min(piece.life, 1);
+          effectsContext.translate(piece.x, piece.y);
+          effectsContext.rotate(piece.rotation);
+          effectsContext.fillStyle = piece.color;
+          effectsContext.shadowColor = piece.color;
+          effectsContext.shadowBlur = 6;
+          effectsContext.fillRect(-piece.size / 2, -piece.size / 3, piece.size, piece.size * 0.66);
+          effectsContext.restore();
+        }
+
+        effectsContext.globalAlpha = 1;
+        effectsContext.shadowBlur = 0;
+        for (let index = hearts.length - 1; index >= 0; index -= 1) {
+          const heart = hearts[index];
+          heart.x += Math.sin((heart.phase += 0.035 * step)) * 0.45;
+          heart.y += heart.speed * step;
+          heart.life -= 0.006 * step;
+          if (heart.life <= 0) {
+            hearts.splice(index, 1);
+            continue;
+          }
+          drawHeart(effectsContext, heart.x, heart.y, heart.size, heart.color, heart.life);
+        }
+
+        effectsContext.globalAlpha = 1;
+        effectsContext.shadowBlur = 0;
+      }
+
+      function animate(time) {
+        const step = previousTime ? Math.min((time - previousTime) / 16.67, 2) : 1;
+        previousTime = time;
+        drawSnow(time, step);
+        drawEffects(step);
+        window.requestAnimationFrame(animate);
+      }
+
+      function updateProgress() {
+        progress.textContent = `${landedPhotos} de 6 recuerdos`;
+        if (stackComplete) {
+          hint.textContent = "¡Las seis fotos están en la mesa! Toca para limpiar y empezar otra vez";
+          table.setAttribute("aria-label", "La pila está completa. Toca para limpiar y volver a lanzar las fotos");
+        } else {
+          hint.textContent = "Toca la mesa o espera a que caiga otra foto";
+          table.setAttribute("aria-label", "Toca la mesa para dejar caer una foto");
+        }
+      }
+
+      function openEnvelope() {
+        if (envelopeOpened || envelopeOpening) return;
+        envelopeOpening = true;
+        envelope.classList.add("is-opening");
+        hint.textContent = "Abriendo tus recuerdos...";
+        table.setAttribute("aria-label", "Abriendo el sobre de recuerdos");
+
+        envelope.addEventListener("animationend", (event) => {
+          if (event.animationName !== "envelope-open") return;
+          envelope.remove();
+          pile.hidden = false;
+          envelopeOpened = true;
+          envelopeOpening = false;
+          table.setAttribute("aria-expanded", "true");
+          updateProgress();
+          dropNext();
+        }, { once: true });
+      }
+
+      function makeCard(photo, index) {
+        const card = document.createElement("article");
+        card.className = "polaroid is-falling";
+        card.setAttribute("aria-hidden", "true");
+        card.style.zIndex = String(index + 1);
+
+        const offset = Math.min(14, index * 2.4);
+        const landingX = random(-offset, offset);
+        const landingY = random(-offset * 0.65, offset * 0.65);
+        const landingAngle = random(-14, 14);
+        card.style.setProperty("--start-x", `${random(-45, 45)}px`);
+        card.style.setProperty("--flight-angle", `${random(-18, 18)}deg`);
+        card.style.setProperty("--land-x", `${landingX}px`);
+        card.style.setProperty("--land-y", `${landingY}px`);
+        card.style.setProperty("--land-angle", `${landingAngle}deg`);
+
+        const image = document.createElement("img");
+        image.className = "polaroid__photo";
+        image.alt = `Foto ${photo.number}`;
+        image.hidden = true;
+
+        const placeholder = document.createElement("div");
+        placeholder.className = "placeholder";
+        const ornament = document.createElement("span");
+        ornament.className = "placeholder__ornament";
+        ornament.setAttribute("aria-hidden", "true");
+        ornament.textContent = "✦";
+        const title = document.createElement("p");
+        title.className = "placeholder__title";
+        title.textContent = `Foto ${photo.number}`;
+        const subtitle = document.createElement("p");
+        subtitle.className = "placeholder__subtitle";
+        subtitle.textContent = "Próximamente aquí ♥";
+        placeholder.append(ornament, title, subtitle);
+
+        const caption = document.createElement("span");
+        caption.className = "polaroid__caption";
+        caption.textContent = "Un recuerdo para siempre";
+
+        card.append(image, placeholder, caption);
+        pile.appendChild(card);
+
+        image.onload = () => {
+          image.hidden = false;
+          placeholder.hidden = true;
+        };
+        image.onerror = () => {
+          image.hidden = true;
+          placeholder.hidden = false;
+        };
+        image.src = photo.src;
+
+        card.addEventListener("animationend", (event) => {
+          if (event.animationName !== "deal-card") return;
+          card.classList.remove("is-falling");
+          card.classList.add("is-landed");
+          landedPhotos += 1;
+          if (landedPhotos === photos.length) {
+            stackComplete = true;
+            window.clearTimeout(autoTimer);
+          }
+          updateProgress();
+        }, { once: true });
+
+        return card;
+      }
+
+      function scheduleNext() {
+        window.clearTimeout(autoTimer);
+        if (nextPhoto >= photos.length) return;
+        autoTimer = window.setTimeout(dropNext, 2200);
+      }
+
+      function dropNext() {
+        if (nextPhoto >= photos.length) return;
+        const photo = photos[nextPhoto];
+        makeCard(photo, nextPhoto);
+        nextPhoto += 1;
+        scheduleNext();
+      }
+
+      function clearPile() {
+        pile.replaceChildren();
+        nextPhoto = 0;
+        landedPhotos = 0;
+        stackComplete = false;
+        window.clearTimeout(autoTimer);
+        updateProgress();
+      }
+
+      function handleTableTap() {
+        if (!envelopeOpened) {
+          openEnvelope();
+          return;
+        }
+        if (stackComplete) clearPile();
+        if (nextPhoto < photos.length) dropNext();
+      }
+
+      function launchBurst(x, y, intensity = 1) {
+        const sparkCount = Math.round(34 * intensity);
+        const confettiCount = Math.round(20 * intensity);
+        const heartCount = Math.max(3, Math.round(6 * intensity));
+
+        for (let index = 0; index < sparkCount; index += 1) {
+          const angle = random(0, Math.PI * 2);
+          const speed = random(0.7, 3.1) * intensity;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: random(1.1, 2.6),
+            life: random(0.65, 1),
+            color: fireworkColors[index % fireworkColors.length],
+          });
+        }
+
+        for (let index = 0; index < confettiCount; index += 1) {
+          confetti.push({
+            x: x + random(-14, 14),
+            y: y + random(-12, 12),
+            vx: random(-2, 2) * intensity,
+            vy: random(-2.2, 0.6) * intensity,
+            size: random(3, 7),
+            rotation: random(0, Math.PI * 2),
+            spin: random(-0.15, 0.15),
+            life: random(0.8, 1.35),
+            color: fireworkColors[index % fireworkColors.length],
+          });
+        }
+
+        for (let index = 0; index < heartCount; index += 1) {
+          hearts.push({
+            x: x + random(-24, 24),
+            y: y + random(8, 30),
+            speed: random(-1.5, -0.65),
+            size: random(5, 10),
+            phase: random(0, Math.PI * 2),
+            life: random(0.8, 1),
+            color: index % 2 ? "#c92b50" : "#ffd700",
+          });
+        }
+
+        if (sparks.length > 240) sparks.splice(0, sparks.length - 240);
+        if (confetti.length > 180) confetti.splice(0, confetti.length - 180);
+        if (hearts.length > 60) hearts.splice(0, hearts.length - 60);
+      }
+
+      function launchAutomaticBurst() {
+        const sceneBounds = scene.getBoundingClientRect();
+        const tableBounds = table.getBoundingClientRect();
+        const x = random(
+          tableBounds.left - sceneBounds.left + tableBounds.width * 0.2,
+          tableBounds.right - sceneBounds.left - tableBounds.width * 0.2
+        );
+        const y = tableBounds.top - sceneBounds.top + tableBounds.height * random(0.2, 0.65);
+        launchBurst(x, y, 0.85);
+      }
+
+      function handlePointerDown(event) {
+        const bounds = scene.getBoundingClientRect();
+        launchBurst(event.clientX - bounds.left, event.clientY - bounds.top, 1.35);
+      }
+
+      table.addEventListener("click", handleTableTap);
+      scene.addEventListener("pointerdown", handlePointerDown);
+      window.addEventListener("resize", resize, { passive: true });
+
+      resize();
+      window.requestAnimationFrame(animate);
+      window.setTimeout(() => {
+        launchAutomaticBurst();
+        window.setInterval(launchAutomaticBurst, 900);
+      }, 700);
+    })();
+  </script>
+</body>
+</html>

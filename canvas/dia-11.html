@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#140206" />
+  <title>Día 11 · Siete flores amarillas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      background: radial-gradient(circle at center, #2b040d 0%, #140206 100%);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+
+    .garden {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .garden::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(80, 14, 24, 0.42), transparent 58%),
+        linear-gradient(180deg, transparent 70%, rgba(7, 1, 3, 0.32));
+      content: "";
+      pointer-events: none;
+    }
+
+    .bouquet {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .plant {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: sway 5s ease-in-out infinite;
+      animation-delay: var(--delay);
+      outline: none;
+    }
+
+    .plant:focus-visible .flower-center {
+      stroke: #fff3ae;
+      stroke-width: 4;
+    }
+
+    .stem {
+      fill: none;
+      stroke: url(#stemGradient);
+      stroke-dasharray: 700;
+      stroke-dashoffset: 700;
+      stroke-linecap: round;
+      stroke-width: 8;
+      animation: grow 1.65s cubic-bezier(0.35, 0, 0.2, 1) var(--delay) forwards;
+    }
+
+    .stem-highlight {
+      fill: none;
+      stroke: rgba(192, 226, 117, 0.55);
+      stroke-dasharray: 700;
+      stroke-dashoffset: 700;
+      stroke-linecap: round;
+      stroke-width: 2;
+      animation: grow 1.65s cubic-bezier(0.35, 0, 0.2, 1) var(--delay) forwards;
+    }
+
+    .leaf {
+      fill: url(#leafGradient);
+      stroke: #245c32;
+      stroke-width: 1.4;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      opacity: 0;
+      animation: leaf-open 0.65s ease-out calc(var(--delay) + 0.68s) forwards;
+    }
+
+    .flower-head {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bloom 0.72s cubic-bezier(0.18, 0.8, 0.25, 1.15) calc(var(--delay) + 0.95s) forwards;
+    }
+
+    .petal {
+      stroke: rgba(255, 227, 71, 0.52);
+      stroke-width: 1;
+    }
+
+    .flower-center {
+      fill: url(#centerGradient);
+      stroke: #5a3109;
+      stroke-width: 2;
+      transition: stroke 160ms ease, filter 160ms ease;
+    }
+
+    .plant:active .flower-center {
+      filter: drop-shadow(0 0 9px rgba(255, 215, 0, 0.9));
+    }
+
+    .center-texture {
+      fill: url(#seedTexture);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .ground-glow {
+      fill: url(#groundGlow);
+      opacity: 0.8;
+    }
+
+    .ember {
+      position: absolute;
+      z-index: -1;
+      width: var(--size);
+      height: var(--size);
+      left: var(--left);
+      top: var(--top);
+      border-radius: 50%;
+      background: #ffe8a0;
+      box-shadow: 0 0 7px 2px rgba(255, 197, 71, 0.58);
+      opacity: 0;
+      animation: float var(--duration) ease-in-out var(--delay) infinite;
+      pointer-events: none;
+    }
+
+    .spark {
+      position: absolute;
+      z-index: 2;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffde2 0%, #ffd84c 45%, #e99417 100%);
+      box-shadow: 0 0 9px 3px rgba(255, 204, 59, 0.68);
+      animation: burst 720ms ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes grow {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes leaf-open {
+      from { opacity: 0; transform: scale(0.12); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bloom {
+      0% { opacity: 0; transform: translateY(var(--flower-y)) scale(0.12) rotate(-12deg); }
+      75% { opacity: 1; transform: translateY(var(--flower-y)) scale(1.08) rotate(3deg); }
+      100% { opacity: 1; transform: translateY(var(--flower-y)) scale(1) rotate(0); }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translateX(var(--x)) rotate(-1.5deg); }
+      50% { transform: translateX(var(--x)) rotate(1.8deg); }
+    }
+
+    @keyframes float {
+      0%, 100% { opacity: 0.12; transform: translate3d(0, 9px, 0) scale(0.75); }
+      50% { opacity: 0.8; transform: translate3d(5px, -15px, 0) scale(1.15); }
+    }
+
+    @keyframes burst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+
+      .stem,
+      .stem-highlight {
+        stroke-dashoffset: 0;
+      }
+
+      .plant {
+        transform: translateX(var(--x));
+      }
+
+      .leaf {
+        opacity: 1;
+        transform: none;
+      }
+
+      .flower-head {
+        opacity: 1;
+        transform: translateY(var(--flower-y));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="garden" aria-label="Ramo de siete flores amarillas">
+    <span class="ember" style="--left: 12%; --top: 20%; --size: 3px; --duration: 5.2s; --delay: -2s"></span>
+    <span class="ember" style="--left: 25%; --top: 38%; --size: 2px; --duration: 4.4s; --delay: -1.3s"></span>
+    <span class="ember" style="--left: 78%; --top: 16%; --size: 3px; --duration: 6s; --delay: -3s"></span>
+    <span class="ember" style="--left: 88%; --top: 42%; --size: 2px; --duration: 5.6s; --delay: -0.5s"></span>
+    <span class="ember" style="--left: 7%; --top: 57%; --size: 2px; --duration: 4.8s; --delay: -2.7s"></span>
+    <span class="ember" style="--left: 94%; --top: 67%; --size: 3px; --duration: 5.1s; --delay: -1.8s"></span>
+    <span class="ember" style="--left: 38%; --top: 13%; --size: 2px; --duration: 6.3s; --delay: -4s"></span>
+    <span class="ember" style="--left: 64%; --top: 49%; --size: 2px; --duration: 4.9s; --delay: -2.2s"></span>
+    <span class="ember" style="--left: 17%; --top: 76%; --size: 2px; --duration: 5.8s; --delay: -3.4s"></span>
+    <span class="ember" style="--left: 71%; --top: 81%; --size: 2px; --duration: 4.6s; --delay: -0.8s"></span>
+
+    <svg class="bouquet" viewBox="0 0 400 650" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Siete flores amarillas brillantes">
+      <defs>
+        <linearGradient id="petalGradient" x1="0" y1="1" x2="0.8" y2="0">
+          <stop offset="0" stop-color="#ff8c00" />
+          <stop offset="0.52" stop-color="#ffd700" />
+          <stop offset="1" stop-color="#ffff00" />
+        </linearGradient>
+        <linearGradient id="leafGradient" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#246139" />
+          <stop offset="0.55" stop-color="#55a344" />
+          <stop offset="1" stop-color="#91c95c" />
+        </linearGradient>
+        <linearGradient id="stemGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#245b31" />
+          <stop offset="0.48" stop-color="#65a84d" />
+          <stop offset="1" stop-color="#31713a" />
+        </linearGradient>
+        <radialGradient id="centerGradient">
+          <stop offset="0" stop-color="#211108" />
+          <stop offset="0.72" stop-color="#49300e" />
+          <stop offset="1" stop-color="#70430d" />
+        </radialGradient>
+        <radialGradient id="groundGlow">
+          <stop offset="0" stop-color="#d58c35" stop-opacity="0.24" />
+          <stop offset="1" stop-color="#d58c35" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="seedTexture" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" fill="#c18a2e" />
+          <circle cx="6" cy="5" r="0.8" fill="#d2a74b" />
+          <circle cx="1" cy="7" r="0.55" fill="#f1ca68" />
+        </pattern>
+      </defs>
+
+      <ellipse class="ground-glow" cx="200" cy="635" rx="188" ry="56" />
+
+      <g class="plant" style="--x: 42px; --delay: 0.05s" role="button" tabindex="0" aria-label="Flor amarilla 1">
+        <path class="stem" d="M0 650 C-5 520 18 372 0 207" />
+        <path class="stem-highlight" d="M-1 638 C-4 520 14 378 1 217" />
+        <path class="leaf" d="M-2 530 C-47 505 -53 465 -38 450 C-8 466 5 497 -2 530Z" />
+        <path class="leaf" d="M4 456 C38 423 69 432 75 447 C53 472 23 475 4 456Z" />
+        <g class="flower-head" style="--flower-y: 207px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-22" rx="10" ry="23" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(36)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(72)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(108)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(144)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(180)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(216)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(252)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(288)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="12" />
+          <circle class="center-texture" r="10.5" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 95px; --delay: 0.24s" role="button" tabindex="0" aria-label="Flor amarilla 2">
+        <path class="stem" d="M0 650 C12 520 -17 363 0 157" />
+        <path class="stem-highlight" d="M1 638 C10 520 -12 367 1 168" />
+        <path class="leaf" d="M2 533 C48 510 57 475 43 459 C12 474 -1 502 2 533Z" />
+        <path class="leaf" d="M-3 456 C-38 426 -67 439 -72 455 C-48 476 -19 474 -3 456Z" />
+        <g class="flower-head" style="--flower-y: 157px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-23" rx="10" ry="24" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(36)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(72)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(108)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(144)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(180)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(216)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(252)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(288)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="12" />
+          <circle class="center-texture" r="10.5" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 148px; --delay: 0.43s" role="button" tabindex="0" aria-label="Flor amarilla 3">
+        <path class="stem" d="M0 650 C-14 513 16 380 0 237" />
+        <path class="stem-highlight" d="M-1 638 C-10 515 11 384 -1 248" />
+        <path class="leaf" d="M-2 535 C-46 514 -57 481 -44 464 C-13 477 1 506 -2 535Z" />
+        <path class="leaf" d="M3 474 C39 440 69 451 74 468 C49 490 21 491 3 474Z" />
+        <g class="flower-head" style="--flower-y: 237px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-21" rx="9" ry="22" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(36)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(72)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(108)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(144)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(180)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(216)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(252)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(288)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="11" />
+          <circle class="center-texture" r="9.5" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 200px; --delay: 0.12s" role="button" tabindex="0" aria-label="Flor amarilla 4">
+        <path class="stem" d="M0 650 C8 512 -9 349 0 112" />
+        <path class="stem-highlight" d="M1 638 C7 513 -6 354 1 123" />
+        <path class="leaf" d="M-2 543 C-42 519 -50 485 -37 469 C-8 485 5 513 -2 543Z" />
+        <path class="leaf" d="M3 470 C43 439 73 453 77 470 C51 492 22 489 3 470Z" />
+        <g class="flower-head" style="--flower-y: 112px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-24" rx="10" ry="25" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(36)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(72)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(108)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(144)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(180)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(216)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(252)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(288)" />
+            <ellipse class="petal" cy="-24" rx="10" ry="25" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="12.5" />
+          <circle class="center-texture" r="11" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 252px; --delay: 0.34s" role="button" tabindex="0" aria-label="Flor amarilla 5">
+        <path class="stem" d="M0 650 C-11 522 15 370 0 197" />
+        <path class="stem-highlight" d="M-1 638 C-8 523 11 374 -1 208" />
+        <path class="leaf" d="M2 533 C44 506 50 472 36 456 C9 473 -3 502 2 533Z" />
+        <path class="leaf" d="M-3 463 C-39 430 -69 444 -75 461 C-50 484 -20 481 -3 463Z" />
+        <g class="flower-head" style="--flower-y: 197px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-22" rx="10" ry="23" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(36)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(72)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(108)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(144)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(180)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(216)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(252)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(288)" />
+            <ellipse class="petal" cy="-22" rx="10" ry="23" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="12" />
+          <circle class="center-texture" r="10.5" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 305px; --delay: 0.18s" role="button" tabindex="0" aria-label="Flor amarilla 6">
+        <path class="stem" d="M0 650 C14 518 -15 377 0 157" />
+        <path class="stem-highlight" d="M1 638 C11 519 -11 381 1 169" />
+        <path class="leaf" d="M-2 536 C-48 513 -57 477 -43 460 C-12 476 4 505 -2 536Z" />
+        <path class="leaf" d="M3 462 C43 432 72 445 77 461 C53 485 23 482 3 462Z" />
+        <g class="flower-head" style="--flower-y: 157px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-23" rx="10" ry="24" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(36)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(72)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(108)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(144)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(180)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(216)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(252)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(288)" />
+            <ellipse class="petal" cy="-23" rx="10" ry="24" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="12" />
+          <circle class="center-texture" r="10.5" />
+        </g>
+      </g>
+
+      <g class="plant" style="--x: 358px; --delay: 0.39s" role="button" tabindex="0" aria-label="Flor amarilla 7">
+        <path class="stem" d="M0 650 C-9 520 18 377 0 237" />
+        <path class="stem-highlight" d="M-1 638 C-6 521 13 382 -1 249" />
+        <path class="leaf" d="M2 536 C46 510 53 478 39 461 C10 477 -3 506 2 536Z" />
+        <path class="leaf" d="M-3 467 C-42 437 -70 450 -76 467 C-51 489 -20 487 -3 467Z" />
+        <g class="flower-head" style="--flower-y: 237px">
+          <g fill="url(#petalGradient)">
+            <ellipse class="petal" cy="-21" rx="9" ry="22" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(36)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(72)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(108)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(144)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(180)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(216)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(252)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(288)" />
+            <ellipse class="petal" cy="-21" rx="9" ry="22" transform="rotate(324)" />
+          </g>
+          <circle class="flower-center" r="11" />
+          <circle class="center-texture" r="9.5" />
+        </g>
+      </g>
+    </svg>
+  </main>
+  <script>
+    const garden = document.querySelector(".garden");
+
+    function releaseSparkles(x, y) {
+      for (let index = 0; index < 18; index += 1) {
+        const spark = document.createElement("span");
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 22 + Math.random() * 55;
+        const size = 2 + Math.random() * 3;
+
+        spark.className = "spark";
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.setProperty("--size", `${size}px`);
+        spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        garden.append(spark);
+        spark.addEventListener("animationend", () => spark.remove(), { once: true });
+      }
+    }
+
+    function activateFlower(x, y) {
+      const bounds = garden.getBoundingClientRect();
+      releaseSparkles(x - bounds.left, y - bounds.top);
+    }
+
+    document.querySelectorAll(".plant").forEach((flower) => {
+      flower.addEventListener("pointerdown", (event) => {
+        activateFlower(event.clientX, event.clientY);
+      });
+
+      flower.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        const bounds = flower.getBoundingClientRect();
+        activateFlower(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      });
+    });
+  </script>
+</body>
+</html>

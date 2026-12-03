@@ -64,15 +64,13 @@
       display: flex;
       flex-direction: column;
       max-height: calc(100dvh - 20px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      overflow: hidden;
       padding: clamp(14px, 3vw, 22px) clamp(13px, 3.6vw, 24px) clamp(13px, 2.8vw, 20px);
       border: 1px solid var(--gold);
       background:
         radial-gradient(rgba(201, 162, 95, 0.16) 0.7px, transparent 0.7px) 0 0 / 7px 7px,
         linear-gradient(180deg, rgba(255, 253, 247, 0.6), rgba(251, 244, 232, 0.2)),
         var(--paper);
-      scrollbar-width: thin;
     }
 
     .mission__head {
@@ -349,6 +347,41 @@
       }
     }
 
+      .confetti {
+        position: absolute;
+        z-index: 3;
+        inset: 4px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .confetti__heart {
+        position: absolute;
+        top: 0;
+        left: var(--x);
+        color: var(--heart-color);
+        font: 700 var(--size)/1 ui-sans-serif, system-ui, sans-serif;
+        opacity: 0;
+        text-shadow: 0 0 8px currentColor;
+        animation: heart-fall var(--duration) cubic-bezier(0.2, 0.65, 0.35, 1) var(--delay) both;
+      }
+
+      @keyframes heart-fall {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, -12px, 0) rotate(-25deg) scale(0.45);
+        }
+
+        12% {
+          opacity: 1;
+        }
+
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--drift), var(--fall), 0) rotate(var(--rotation)) scale(0.9);
+        }
+      }
+
     @keyframes rise {
       from {
         opacity: 0;
@@ -438,12 +471,13 @@
         <div class="done__inner">
           <div class="done__card" role="status" aria-live="polite">
             <div class="done__rule" aria-hidden="true"><span>✦</span></div>
-            <p class="done__text">¡Misión completada! Fotos listas para el recuerdo.</p>
+            <p class="done__text">¡Misión cumplida!</p>
             <p class="done__sign">4 de 4 · carrete completo</p>
           </div>
         </div>
       </div>
     </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
   </section>
 
   <script>
@@ -456,6 +490,7 @@
       const stamp = document.getElementById("stampCount");
       const done = document.getElementById("done");
       const hint = document.getElementById("hint");
+      const confetti = document.getElementById("confetti");
 
       let state = [false, false, false, false];
 
@@ -467,6 +502,7 @@
           if (!Array.isArray(saved) || saved.length !== TOTAL) return null;
           return saved.map(Boolean);
         } catch (error) {
+          console.warn("No se pudo leer el progreso de la misión del día 7:", error);
           return null;
         }
       }
@@ -475,7 +511,7 @@
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (error) {
-          /* Sin almacenamiento: la checklist funciona igual en esta visita. */
+          console.warn("No se pudo guardar el progreso de la misión del día 7:", error);
         }
       }
 
@@ -504,16 +540,38 @@
           : "Toca cada recuerdo cuando lo tengáis hecho";
       }
 
+      function celebrate() {
+        const colors = ["#c9a25f", "#e4c98d", "#641026", "#d9a441"];
+        confetti.replaceChildren();
+        for (let index = 0; index < 32; index += 1) {
+          const heart = document.createElement("span");
+          heart.className = "confetti__heart";
+          heart.textContent = "♥";
+          heart.style.setProperty("--x", `${Math.random() * 96}%`);
+          heart.style.setProperty("--size", `${12 + Math.random() * 13}px`);
+          heart.style.setProperty("--heart-color", colors[index % colors.length]);
+          heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 90}px`);
+          heart.style.setProperty("--fall", `${window.innerHeight * (0.55 + Math.random() * 0.4)}px`);
+          heart.style.setProperty("--rotation", `${(Math.random() - 0.5) * 180}deg`);
+          heart.style.setProperty("--duration", `${1.2 + Math.random() * 0.8}s`);
+          heart.style.setProperty("--delay", `${Math.random() * 0.28}s`);
+          heart.addEventListener("animationend", () => heart.remove(), { once: true });
+          confetti.appendChild(heart);
+        }
+      }
+
       const saved = readSaved();
       if (saved) state = saved;
       render(false);
 
       tasks.forEach((task) => {
         task.addEventListener("click", () => {
+          const wasComplete = state.every(Boolean);
           const index = Number(task.dataset.index);
           state[index] = !state[index];
           save();
           render(true);
+          if (!wasComplete && state.every(Boolean)) celebrate();
         });
       });
     })();

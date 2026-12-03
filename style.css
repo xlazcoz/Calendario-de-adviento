@@ -688,8 +688,7 @@ button {
     clamp(1.6rem, 3.6vw, 2.4rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(124, 23, 52, 0.32) transparent;
+  scrollbar-width: none;
   border: 1px solid rgba(201, 162, 92, 0.55);
   border-radius: 6px;
   background: linear-gradient(170deg, #fcf6ea, #f4e8d5 56%, #eeddc4);
@@ -705,37 +704,12 @@ button {
 }
 
 .modal__panel::-webkit-scrollbar {
-  width: 10px;
-}
-
-.modal__panel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.modal__panel::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: rgba(124, 23, 52, 0.3);
-  background-clip: padding-box;
-}
-
-.modal__panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 23, 52, 0.5);
-  background-clip: padding-box;
+  display: none;
 }
 
 .modal.is-open .modal__panel {
   opacity: 1;
   transform: none;
-}
-
-.modal__panel::before {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(201, 162, 92, 0.33);
-  border-radius: 3px;
-  pointer-events: none;
 }
 
 .modal__panel:focus {
