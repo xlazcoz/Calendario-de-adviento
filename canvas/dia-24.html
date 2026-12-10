@@ -295,10 +295,10 @@
       position: absolute;
       inset: var(--card-inset) var(--card-inset) var(--caption-space);
       display: block;
-      width: auto;
-      height: auto;
+      width: calc(100% - var(--card-inset) * 2);
+      height: calc(100% - var(--card-inset) - var(--caption-space));
       border: 1px solid rgba(201, 162, 95, 0.65);
-      object-fit: cover;
+      object-fit: contain;
       background: #e9ddc9;
     }
 
@@ -528,10 +528,13 @@
       const snowContext = snowCanvas.getContext("2d");
       const effectsCanvas = document.getElementById("effects");
       const effectsContext = effectsCanvas.getContext("2d");
-      const photos = Array.from({ length: 6 }, (_, index) => ({
-        number: index + 1,
-        src: `../assets/recuerdo-${String(index + 1).padStart(2, "0")}.jpg`,
-      }));
+      const photos = [
+        { number: 1, src: "../assets/foto-calle.jpg", caption: "Nuestra calle" },
+        { number: 2, src: "../assets/foto-calle-pared.jpg", caption: "Juntos contra el mundo" },
+        { number: 3, src: "../assets/foto-aro.jpg", caption: "Tu aro" },
+        { number: 4, src: "../assets/foto-beso-aro.jpg", caption: "Un beso y un recuerdo" },
+        { number: 5, src: "../assets/foto arbol.jpg", caption: "Bajo el árbol" },
+      ];
       const snowflakes = [];
       let sparks = [];
       let confetti = [];
@@ -689,9 +692,9 @@
       }
 
       function updateProgress() {
-        progress.textContent = `${landedPhotos} de 6 recuerdos`;
+        progress.textContent = `${landedPhotos} de ${photos.length} recuerdos`;
         if (stackComplete) {
-          hint.textContent = "¡Las seis fotos están en la mesa! Toca para limpiar y empezar otra vez";
+          hint.textContent = `¡Las ${photos.length} fotos están en la mesa! Toca para limpiar y empezar otra vez`;
           table.setAttribute("aria-label", "La pila está completa. Toca para limpiar y volver a lanzar las fotos");
         } else {
           hint.textContent = "Toca la mesa o espera a que caiga otra foto";
@@ -755,7 +758,7 @@
 
         const caption = document.createElement("span");
         caption.className = "polaroid__caption";
-        caption.textContent = "Un recuerdo para siempre";
+        caption.textContent = photo.caption || "Un recuerdo para siempre";
 
         card.append(image, placeholder, caption);
         pile.appendChild(card);

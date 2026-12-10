@@ -113,9 +113,10 @@
 
     .photo {
       width: min(190px, 48vw);
-      max-height: 21vh;
-      aspect-ratio: 1 / .82;
-      object-fit: cover;
+      height: min(21vh, 190px);
+      aspect-ratio: auto;
+      object-fit: contain;
+      background: #f4ead7;
       border: 7px solid #fff;
       border-bottom-width: 18px;
       border-radius: 3px;
@@ -183,7 +184,7 @@
 
     @media (max-height: 520px) {
       .inner { gap: 5px; padding-block: 13px; }
-      .photo { width: min(145px, 38vw); max-height: 18vh; }
+      .photo { width: min(145px, 38vw); height: min(18vh, 145px); }
       .message { line-height: 1.35; }
     }
 
@@ -206,7 +207,7 @@
         <h1>Hace un mes empezamos</h1>
         <div class="date-line" aria-hidden="true">♥</div>
 
-        <img class="photo" src="../assets/juntos.jpg" alt="Un recuerdo juntos" />
+        <img class="photo" src="../assets/foto-calle.jpg" alt="Calle" />
 
         <p class="message">
           Treinta días contigo han llenado mi vida de pequeñas razones para sonreír.
