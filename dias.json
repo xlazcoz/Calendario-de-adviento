@@ -120,10 +120,10 @@
   },
   {
     "dia": 17,
-    "titulo": "Próximo destino: ITALIA",
-    "tipo": "imagen",
-    "mensaje": "Este diciembre no pasamos las Navidades juntos, pero apunta este sitio en nuestra lista de pendientes.",
-    "recurso": "assets/italia.png"
+    "titulo": "Rasca y gana digital",
+    "tipo": "canvas",
+    "mensaje": "Pasa el dedo por encima para descubrir tu premio escondido.",
+    "recurso": "canvas/dia-17.html"
   },
   {
     "dia": 18,
@@ -151,9 +151,9 @@
   },
   {
     "dia": 21,
-    "titulo": "Rasca y gana digital",
+    "titulo": "Nuestro primer mes",
     "tipo": "canvas",
-    "mensaje": "Pasa el dedo por encima para descubrir tu premio escondido.",
+    "mensaje": "Hoy cumplimos nuestro primer mes y solo puedo pensar en lo rápido que se ha pasado todo. Desde los nervios del principio, esas tardes paseando por la calle y nuestros días inolvidables en el pueblo, hasta cada mensaje para sentirnos cerca a pesar de la distancia. Tiene mucho mérito haber aguantado 30 días enteros teniendo en cuenta lo mal que me tratas y lo loca que estás, pero la verdad es que me encantas así. Gracias por hacer que todo sea tan bonito y especial. Por este primer mes y por todos los que nos quedan por celebrar juntos.",
     "recurso": "canvas/dia-21.html"
   },
   {
