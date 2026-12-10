@@ -427,8 +427,9 @@
 
       <div class="fortune" id="mensaje" role="status" aria-live="polite" aria-hidden="true">
         <p class="fortune__label">Tu fortuna de hoy</p>
-        <p class="fortune__text"><strong>Tu suerte hoy:</strong> Alguien a 1 hora de distancia está pensando en ti ahora mismo (spoiler: soy yo).</p>
+        <p class="fortune__text"><strong>Tu suerte hoy:</strong> <span id="texto-fortuna">Alguien a 1 hora de distancia está pensando en ti ahora mismo (spoiler: soy yo).</span></p>
         <span class="fortune__seal">Nº 14 · Diciembre</span>
+        <button class="btn" id="otra-galleta" type="button">Abrir otra galleta</button>
       </div>
     </div>
   </main>
@@ -442,18 +443,44 @@
       const ctx = canvas.getContext("2d");
       const cookie = document.getElementById("galleta");
       const fortune = document.getElementById("mensaje");
+      const fortuneText = document.getElementById("texto-fortuna");
+      const anotherCookie = document.getElementById("otra-galleta");
       const pista = document.getElementById("pista");
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const TAU = Math.PI * 2;
+      const fortunes = [
+        "Alguien a 1 hora de distancia está pensando en ti ahora mismo (spoiler: soy yo).",
+        "Cada mensaje tuyo consigue que la distancia parezca un poquito más corta.",
+        "Muy pronto cambiaremos las videollamadas por abrazos de verdad.",
+        "Tu sonrisa es mi lugar favorito, incluso cuando solo puedo imaginarla.",
+        "La mejor suerte de este año fue encontrarte; lo más bonito aún está por llegar."
+      ];
 
       let W = 0;
       let H = 0;
       let particles = [];
       let motes = [];
       let broken = false;
+      let remainingFortunes = [];
       let revealTimer = 0;
       let last = 0;
+
+      function shuffle(items) {
+        const shuffled = items.slice();
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      }
+
+      function drawFortune() {
+        if (remainingFortunes.length === 0) {
+          remainingFortunes = shuffle(fortunes);
+        }
+        return remainingFortunes.pop();
+      }
 
       function resize() {
         const rect = stage.getBoundingClientRect();
@@ -596,6 +623,7 @@
         if (broken) return;
 
         broken = true;
+        fortuneText.textContent = drawFortune();
         cookie.classList.add("is-broken");
         cookie.disabled = true;
         stage.classList.add("is-revealed");
@@ -608,7 +636,21 @@
         }, reduceMotion ? 80 : 620);
       }
 
+      function prepareAnotherCookie() {
+        window.clearTimeout(revealTimer);
+        fortune.classList.remove("is-visible");
+        fortune.setAttribute("aria-hidden", "true");
+        stage.classList.remove("is-revealed");
+        cookie.classList.remove("is-broken");
+        cookie.disabled = false;
+        particles = [];
+        broken = false;
+        pista.textContent = "Toca la galleta";
+        cookie.focus({ preventScroll: true });
+      }
+
       cookie.addEventListener("click", reveal);
+      anotherCookie.addEventListener("click", prepareAnotherCookie);
 
       if ("ResizeObserver" in window) {
         new ResizeObserver(resize).observe(stage);

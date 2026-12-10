@@ -85,7 +85,7 @@
     "dia": 12,
     "titulo": "Teletransporte de emergencia",
     "tipo": "canvas",
-    "mensaje": "Hoy: 1 hora de coche (3 en bus). Pulsa el botón para activarlo.",
+    "mensaje": "Hoy 3 en tren. Pulsa el botón para activarlo y poder vernos hoy mismo.",
     "recurso": "canvas/dia-12.html"
   },
   {
