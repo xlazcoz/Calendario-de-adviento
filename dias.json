@@ -129,7 +129,7 @@
     "dia": 18,
     "titulo": "Juego de memoria",
     "tipo": "canvas",
-    "mensaje": "Encuentra las 3 parejas lo más rápido que puedas.",
+    "mensaje": "Encuentra las 6 parejas de recuerdos lo más rápido que puedas.",
     "recurso": "canvas/dia-18.html"
   },
   {

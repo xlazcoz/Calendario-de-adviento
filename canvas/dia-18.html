@@ -104,7 +104,7 @@
 
     .board {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: clamp(6px, 1.7vw, 10px);
     }
 
@@ -413,7 +413,7 @@
       }
 
       .stage {
-        width: min(300px, 86vw, 56vh);
+        width: min(300px, 86vw, 78vh);
       }
     }
 
@@ -464,7 +464,7 @@
       </section>
     </div>
 
-    <p class="hint" id="hint">Toca dos cartas para emparejarlas <span>·</span> 3 parejas</p>
+    <p class="hint" id="hint">Toca dos cartas para emparejarlas <span>·</span> 6 parejas</p>
     <p class="sr-only" id="status" role="status" aria-live="polite"></p>
   </main>
 
@@ -473,10 +473,15 @@
       "use strict";
 
       const PHOTOS = {
-        juntos: { src: "../assets/juntos.jpg", alt: "Nuestro recuerdo juntos" },
-        abrazo: { src: "../assets/abrazo.png", alt: "Un abrazo nuestro" },
-        italia: { src: "../assets/italia.png", alt: "Nuestro viaje pendiente a Italia" }
+        calle: { src: "../assets/recuerdo-01.jpg", alt: "Nuestra calle" },
+        juntos: { src: "../assets/recuerdo-02.jpg", alt: "Juntos contra el mundo" },
+        aro: { src: "../assets/recuerdo-03.jpg", alt: "Tu aro" },
+        beso: { src: "../assets/recuerdo-04.jpg", alt: "Un beso y un recuerdo" },
+        arbol: { src: "../assets/recuerdo-05.jpg", alt: "Bajo el árbol" },
+        fotoJuntos: { src: "../assets/recuerdo-06.jpg", alt: "Juntos" }
       };
+      const PAIR_IDS = Object.keys(PHOTOS);
+      const PAIR_COUNT = PAIR_IDS.length;
 
       const ICONS = Object.fromEntries(
         Object.entries(PHOTOS).map(([key, photo]) => [
@@ -546,10 +551,10 @@
         result.hidden = true;
         timeEl.textContent = "0,0 s";
         movesEl.textContent = "0";
-        hint.innerHTML = 'Toca dos cartas para emparejarlas <span>·</span> 3 parejas';
+        hint.innerHTML = `Toca dos cartas para emparejarlas <span>·</span> ${PAIR_COUNT} parejas`;
         status.textContent = "";
 
-        const deck = shuffle(["juntos", "abrazo", "italia", "juntos", "abrazo", "italia"]);
+        const deck = shuffle(PAIR_IDS.flatMap((id) => [id, id]));
         const fragment = document.createDocumentFragment();
 
         deck.forEach((icon, index) => {
@@ -582,7 +587,7 @@
       }
 
       function checkWin() {
-        if (matched !== 3 || ended) return;
+        if (matched !== PAIR_COUNT || ended) return;
         ended = true;
         stopTimer();
         elapsed = performance.now() - startedAt;

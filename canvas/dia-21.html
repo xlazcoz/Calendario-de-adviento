@@ -46,7 +46,7 @@
       z-index: 2;
       width: min(430px, 94vw);
       max-height: 96%;
-      overflow: hidden;
+      overflow-y: auto;
       border: 1px solid rgba(201, 162, 95, .7);
       border-radius: 22px;
       background: rgba(255, 250, 240, .94);
@@ -73,7 +73,7 @@
       min-height: 0;
       flex-direction: column;
       align-items: center;
-      gap: clamp(7px, 1.6vh, 12px);
+      gap: clamp(10px, 2.4vh, 14px);
       padding: clamp(18px, 4vh, 28px) clamp(18px, 6vw, 34px);
     }
 
@@ -94,27 +94,10 @@
       line-height: 1;
     }
 
-    .date-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 1px 0;
-      color: var(--gold);
-      font-size: .82rem;
-    }
-
-    .date-line::before,
-    .date-line::after {
-      content: "";
-      width: 34px;
-      height: 1px;
-      background: var(--gold);
-    }
-
     .photo {
-      width: min(300px, 78vw);
-      height: min(38vh, 240px);
-      aspect-ratio: auto;
+      width: min(210px, 39vh, 70vw);
+      height: auto;
+      aspect-ratio: 3 / 4;
       object-fit: contain;
       background: #f4ead7;
       border: 7px solid #fff;
@@ -122,15 +105,6 @@
       border-radius: 3px;
       box-shadow: 0 12px 24px rgba(75, 11, 32, .17);
       transform: rotate(-2deg);
-    }
-
-    .message {
-      max-width: 32ch;
-      margin: 0;
-      color: var(--wine-2);
-      font-size: clamp(.78rem, 2.6vw, .96rem);
-      line-height: 1.55;
-      text-wrap: balance;
     }
 
     .month {
@@ -183,9 +157,7 @@
     }
 
     @media (max-height: 520px) {
-      .inner { gap: 5px; padding-block: 13px; }
-      .photo { width: min(270px, 74vw); height: min(34vh, 180px); }
-      .message { line-height: 1.35; }
+      .inner { gap: clamp(9px, 2vh, 12px); padding-block: 14px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -205,14 +177,8 @@
       <div class="inner">
         <p class="eyebrow">Día 21 · Calendario de Adviento</p>
         <h1>Hace un mes empezamos</h1>
-        <div class="date-line" aria-hidden="true">♥</div>
 
         <img class="photo" src="../assets/recuerdo-01.jpg" alt="Calle" />
-
-        <p class="message">
-          Treinta días contigo han llenado mi vida de pequeñas razones para sonreír.
-          Gracias por este primer mes; quiero seguir sumando meses a nuestro lado.
-        </p>
 
         <div class="month" aria-label="Un mes juntos">
           <strong>1</strong>
