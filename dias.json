@@ -90,12 +90,10 @@
   },
   {
     "dia": 13,
-    "titulo": "Luces en la calle",
+    "titulo": "El botón de la verdad",
     "tipo": "canvas",
-    "mensaje": "Cae la noche y se encienden las luces de navidad por toda la calle. Es imposible mirarlas sin pensar en lo bien que estaría caminar por aquí contigo ahora mismo, contigo de la mano.",
-    "recurso": "canvas/dia-13.html",
-    "maquina": true,
-    "mostrarCanvasTrasMensaje": true
+    "mensaje": "Responde con total sinceridad...",
+    "recurso": "canvas/dia-15.html"
   },
   {
     "dia": 14,
@@ -106,10 +104,12 @@
   },
   {
     "dia": 15,
-    "titulo": "El botón de la verdad",
+    "titulo": "Luces en la calle",
     "tipo": "canvas",
-    "mensaje": "Responde con total sinceridad...",
-    "recurso": "canvas/dia-15.html"
+    "mensaje": "Cae la noche y se encienden las luces de navidad por toda la calle. Es imposible mirarlas sin pensar en lo bien que estaría caminar por aquí contigo ahora mismo, contigo de la mano.",
+    "recurso": "canvas/dia-13.html",
+    "maquina": true,
+    "mostrarCanvasTrasMensaje": true
   },
   {
     "dia": 16,
