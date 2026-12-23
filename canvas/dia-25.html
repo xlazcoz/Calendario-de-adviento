@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a060c">
+  <title>Día 25 · El cierre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --cream: #f6efe2;
+      --gold: #d4af37;
+      --rose: #e8a0b4;
+      --wine: #1a060c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-width: 280px;
+      color: var(--cream);
+      background: radial-gradient(ellipse at 50% 43%, #1a060c 0%, #100308 58%, #070204 100%);
+      font-family: "Montserrat", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(5px, 1.3vh, 12px);
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .ambient {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-star {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: var(--color);
+      box-shadow: 0 0 8px 1px var(--color);
+      opacity: 0;
+      animation: drift var(--duration) ease-in-out var(--delay) infinite alternate;
+    }
+
+    .heading,
+    .heart-stage,
+    .footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .heading {
+      padding: 2px 2px 0;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(0.57rem, 2vw, 0.68rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+
+    h1 {
+      max-width: 34rem;
+      margin: 7px auto 0;
+      color: var(--cream);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1rem, 4.1vw, 1.35rem);
+      font-weight: 500;
+      line-height: 1.28;
+      text-wrap: balance;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: clamp(8px, 3vw, 20px);
+      margin: 12px 0 0;
+    }
+
+    .countdown__unit {
+      display: grid;
+      min-width: 42px;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .countdown__value {
+      color: var(--gold);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.2rem, 6.6vw, 1.8rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
+    }
+
+    .countdown__label {
+      color: rgba(246, 239, 226, 0.68);
+      font-size: clamp(0.48rem, 1.7vw, 0.58rem);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .countdown__message {
+      margin: 0;
+      color: var(--gold);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.1rem, 5vw, 1.55rem);
+      line-height: 1.3;
+      text-shadow: 0 0 22px rgba(212, 175, 55, 0.24);
+    }
+
+    .countdown__message[hidden],
+    .countdown[hidden] {
+      display: none;
+    }
+
+    .heart-stage {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+    }
+
+    #heart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .footer {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      padding-bottom: 1px;
+      text-align: center;
+    }
+
+    .closing {
+      margin: 0;
+      color: rgba(246, 239, 226, 0.9);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(0.83rem, 3.2vw, 1rem);
+      letter-spacing: 0.015em;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 999px;
+      color: rgba(246, 239, 226, 0.82);
+      font-size: 0.61rem;
+      letter-spacing: 0.035em;
+      text-decoration: none;
+      transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--cream);
+      outline: none;
+    }
+
+    .spark {
+      position: fixed;
+      z-index: 5;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: var(--spark-color);
+      box-shadow: 0 0 8px 2px var(--spark-color);
+      pointer-events: none;
+      animation: burst var(--duration) ease-out forwards;
+    }
+
+    @keyframes drift {
+      0% {
+        opacity: 0.12;
+        transform: translate3d(0, 0, 0) scale(0.7);
+      }
+      50% {
+        opacity: 0.8;
+      }
+      100% {
+        opacity: 0.2;
+        transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(1.2);
+      }
+    }
+
+    @keyframes burst {
+      0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15);
+      }
+    }
+
+    @media (max-height: 650px) {
+      .scene {
+        gap: 4px;
+        padding-top: max(7px, env(safe-area-inset-top));
+        padding-bottom: max(7px, env(safe-area-inset-bottom));
+      }
+
+      h1 {
+        margin-top: 4px;
+        font-size: clamp(0.92rem, 3.8vw, 1.18rem);
+      }
+
+      .countdown {
+        margin-top: 7px;
+      }
+
+      .footer {
+        gap: 5px;
+      }
+
+      .back-link {
+        min-height: 30px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+    <header class="heading">
+      <p class="eyebrow">DÍA 25 · EL CIERRE</p>
+      <h1>El calendario termina aquí, pero la verdadera cuenta atrás acaba en...</h1>
+      <div class="countdown" id="countdown" role="timer" aria-label="Cuenta atrás hasta el 26 de diciembre de 2026 a las 16:00">
+        <span class="countdown__unit"><span class="countdown__value" id="days">00</span><span class="countdown__label">días</span></span>
+        <span class="countdown__unit"><span class="countdown__value" id="hours">00</span><span class="countdown__label">horas</span></span>
+        <span class="countdown__unit"><span class="countdown__value" id="minutes">00</span><span class="countdown__label">minutos</span></span>
+        <span class="countdown__unit"><span class="countdown__value" id="seconds">00</span><span class="countdown__label">segundos</span></span>
+      </div>
+      <p class="countdown__message" id="countdown-message" role="status" hidden>¡Llegó el momento! Por fin juntos.</p>
+    </header>
+
+    <section class="heart-stage" aria-label="Un corazón hecho de nuestros recuerdos">
+      <canvas id="heart-canvas" aria-label="Corazón brillante formado por frases de nuestro calendario"></canvas>
+    </section>
+
+    <footer class="footer">
+      <p class="closing">Feliz Navidad. Nos vemos muy pronto.</p>
+      <a class="back-link" id="back-link" href="../index.html">Ver los 24 días anteriores</a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const phrases = [
+        "Te quiero",
+        "El pueblo",
+        "4 horas de carretera",
+        "4 al 8",
+        "Nuestro primer mes",
+        "26 a las 16:00",
+        "Loca",
+        "Me encantas",
+        "Por fin juntos"
+      ];
+      const colors = ["#f6efe2", "#d4af37", "#e8a0b4", "#c96c89", "#a63c5d", "#f0c976"];
+      const canvas = document.getElementById("heart-canvas");
+      const context = canvas.getContext("2d");
+      const stage = canvas.parentElement;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let lastTouchTime = 0;
+      let countdownInterval;
+      const heartPoints = [];
+
+      for (let index = 0; index <= 360; index += 1) {
+        const angle = index * Math.PI / 180;
+        const x = Math.pow(Math.sin(angle), 3);
+        const rawY = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+        heartPoints.push({ x, y: (rawY + 6) / 11 });
+      }
+
+      // Cambia este destino si quieres enlazar otra página principal.
+      document.getElementById("back-link").href = "../index.html";
+
+      function setupAmbient() {
+        const ambient = document.getElementById("ambient");
+        for (let index = 0; index < 42; index += 1) {
+          const star = document.createElement("i");
+          star.className = "ambient-star";
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.setProperty("--size", `${1 + Math.random() * 2}px`);
+          star.style.setProperty("--color", Math.random() > 0.52 ? "#d4af37" : "#e8a0b4");
+          star.style.setProperty("--duration", `${3.5 + Math.random() * 5}s`);
+          star.style.setProperty("--delay", `${-Math.random() * 8}s`);
+          star.style.setProperty("--drift-x", `${-12 + Math.random() * 24}px`);
+          star.style.setProperty("--drift-y", `${-16 + Math.random() * 32}px`);
+          ambient.appendChild(star);
+        }
+      }
+
+      function resizeCanvas() {
+        const bounds = stage.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
+
+      function heartSpan(y) {
+        let left = Infinity;
+        let right = -Infinity;
+        for (let index = 0; index < heartPoints.length - 1; index += 1) {
+          const first = heartPoints[index];
+          const second = heartPoints[index + 1];
+          if ((first.y > y) !== (second.y > y)) {
+            const x = first.x + (y - first.y) * (second.x - first.x) / (second.y - first.y);
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+          }
+        }
+        return { left, right };
+      }
+
+      function drawHeart(time) {
+        context.clearRect(0, 0, width, height);
+        if (!width || !height) {
+          return;
+        }
+
+        const scale = Math.min(width * 0.47, height * 0.43);
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const pulse = reduceMotion ? 1 : 1 + Math.sin(time / 1050) * 0.018;
+        const heartScale = scale * pulse;
+
+        context.save();
+        context.translate(centerX, centerY);
+        context.scale(heartScale, -heartScale);
+
+        context.beginPath();
+        heartPoints.forEach((point, index) => {
+          if (index === 0) {
+            context.moveTo(point.x, point.y);
+          } else {
+            context.lineTo(point.x, point.y);
+          }
+        });
+        context.closePath();
+        context.shadowColor = "rgba(232, 160, 180, 0.65)";
+        context.shadowBlur = 20 / heartScale;
+        context.fillStyle = "rgba(121, 25, 57, 0.13)";
+        context.fill();
+        context.shadowBlur = 0;
+
+        const rowStep = Math.max(0.048, 7.2 / heartScale);
+        let row = 0;
+        for (let y = 0.96; y > -0.96; y -= rowStep) {
+          const { left, right } = heartSpan(y);
+          const available = right - left;
+          if (available > 0.18) {
+            context.textAlign = "left";
+            context.textBaseline = "middle";
+            let cursor = -(available * 0.48);
+            const end = available * 0.48;
+            let placed = 0;
+            while (cursor < end && placed < 14) {
+              let phrase;
+              let phraseWidth;
+              let fontSize;
+              let foundFit = false;
+              for (let attempt = 0; attempt < phrases.length; attempt += 1) {
+                const phraseIndex = (row * 5 + placed + attempt) % phrases.length;
+                phrase = phrases[phraseIndex];
+                fontSize = 0.061 + ((row + placed + attempt) % 4) * 0.007;
+                context.font = `600 ${fontSize}px Montserrat, sans-serif`;
+                phraseWidth = context.measureText(phrase).width;
+                if (cursor + phraseWidth <= end) {
+                  foundFit = true;
+                  break;
+                }
+              }
+              if (!foundFit) {
+                break;
+              }
+              context.fillStyle = colors[(row + placed) % colors.length];
+              context.globalAlpha = 0.78 + ((row + placed) % 3) * 0.08;
+              context.shadowColor = context.fillStyle;
+              context.shadowBlur = 0.035;
+              context.fillText(phrase, cursor, y);
+              context.shadowBlur = 0;
+              cursor += phraseWidth + 0.025;
+              placed += 1;
+            }
+          }
+          row += 1;
+        }
+        context.globalAlpha = 1;
+
+        for (let index = 0; index < 18; index += 1) {
+          const seed = index * 2.399;
+          const y = Math.sin(seed + 1.7) * 0.9;
+          const span = heartSpan(y);
+          const x = (span.left + span.right) / 2 + Math.sin(seed * 1.3) * (span.right - span.left) * 0.34;
+          const twinkle = reduceMotion ? 0.58 : (Math.sin(time / 370 + seed) + 1) / 2;
+          if (twinkle > 0.63) {
+            const radius = (0.018 + twinkle * 0.012) / pulse;
+            context.save();
+            context.translate(x, y);
+            context.rotate(Math.PI / 4);
+            context.globalAlpha = 0.3 + twinkle * 0.65;
+            context.shadowColor = "#fff2c3";
+            context.shadowBlur = radius * 5;
+            context.fillStyle = index % 2 ? "#fff2c3" : "#e8a0b4";
+            context.fillRect(-radius / 2, -radius / 2, radius, radius);
+            context.restore();
+          }
+        }
+
+        context.restore();
+        window.requestAnimationFrame(drawHeart);
+      }
+
+      function updateCountdown() {
+        const target = new Date(2026, 11, 26, 16, 0, 0, 0).getTime();
+        const remaining = Math.max(0, target - Date.now());
+        if (remaining === 0) {
+          document.getElementById("countdown").hidden = true;
+          document.getElementById("countdown-message").hidden = false;
+          window.clearInterval(countdownInterval);
+          return;
+        }
+
+        const totalSeconds = Math.floor(remaining / 1000);
+        document.getElementById("days").textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, "0");
+        document.getElementById("hours").textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+        document.getElementById("minutes").textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+        document.getElementById("seconds").textContent = String(totalSeconds % 60).padStart(2, "0");
+      }
+
+      function burstAt(x, y) {
+        const count = 14;
+        for (let index = 0; index < count; index += 1) {
+          const spark = document.createElement("i");
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 18 + Math.random() * 66;
+          spark.className = "spark";
+          spark.style.setProperty("--x", `${x}px`);
+          spark.style.setProperty("--y", `${y}px`);
+          spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+          spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+          spark.style.setProperty("--size", `${2 + Math.random() * 3}px`);
+          spark.style.setProperty("--duration", `${480 + Math.random() * 520}ms`);
+          spark.style.setProperty("--spark-color", Math.random() > 0.48 ? "#d4af37" : "#e8a0b4");
+          document.body.appendChild(spark);
+          spark.addEventListener("animationend", () => spark.remove(), { once: true });
+        }
+      }
+
+      document.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        if (touch) {
+          lastTouchTime = Date.now();
+          burstAt(touch.clientX, touch.clientY);
+        }
+      }, { passive: true });
+
+      document.addEventListener("click", (event) => {
+        if (Date.now() - lastTouchTime > 700) {
+          burstAt(event.clientX, event.clientY);
+        }
+      });
+
+      new ResizeObserver(resizeCanvas).observe(stage);
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+      setupAmbient();
+      resizeCanvas();
+      countdownInterval = window.setInterval(updateCountdown, 1000);
+      updateCountdown();
+      window.requestAnimationFrame(drawHeart);
+    })();
+  </script>
+</body>
+</html>
