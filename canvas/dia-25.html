@@ -150,6 +150,7 @@
     }
 
     .heart-stage {
+      position: relative;
       display: grid;
       min-width: 0;
       min-height: 0;
@@ -161,6 +162,48 @@
       width: 100%;
       height: 100%;
       overflow: visible;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #heart-canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-controls {
+      position: absolute;
+      z-index: 3;
+      top: 8px;
+      right: 5px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .canvas-controls button {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 50%;
+      color: rgba(246, 239, 226, 0.85);
+      background: rgba(17, 4, 9, 0.62);
+      font: 500 1rem/1 "Montserrat", sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .canvas-controls button:hover,
+    .canvas-controls button:focus-visible {
+      border-color: var(--gold);
+      color: #fff2c3;
+      outline: none;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+    }
+
+    .canvas-controls button:last-child {
+      font-size: 0.84rem;
     }
 
     .footer {
@@ -298,6 +341,11 @@
 
     <section class="heart-stage" aria-label="Corazón volumétrico de palabras y ramo de girasoles">
       <canvas id="heart-canvas" aria-label="Corazón volumétrico de palabras rodeado de girasoles luminosos"></canvas>
+      <div class="canvas-controls" role="group" aria-label="Controles de zoom">
+        <button id="zoom-in" type="button" aria-label="Acercar" title="Acercar">+</button>
+        <button id="zoom-out" type="button" aria-label="Alejar" title="Alejar">−</button>
+        <button id="zoom-reset" type="button" aria-label="Restablecer vista" title="Restablecer vista">↺</button>
+      </div>
     </section>
 
     <footer class="footer">
@@ -309,19 +357,19 @@
   <script>
     (() => {
       const phrases = [
-        "I love you", "Je t'aime", "Ti amo", "Ich liebe dich", "Eu te amo",
-        "愛してる", "사랑해", "Я тебя люблю", "Kocham cię", "Ik hou van jou",
-        "Jag älskar dig", "Te iubesc", "Seni seviyorum", "Σ' αγαπώ",
-        "Rakastan sinua", "Amo-te", "Jeg elsker deg", "Miluji tě",
-        "Szeretlek", "Ljubim te", "Volim te", "Te dua", "Te quiero"
+        "I love you", "Je t'aime", "Ich liebe dich", "Ti amo", "Eu te amo",
+        "사랑해", "愛してる", "我爱你", "Я тебя люблю", "Seni seviyorum",
+        "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Szeretlek",
+        "Σ' αγαπώ", "Anh yêu em", "Rakastan sinua", "Te iubesc",
+        "Nakupenda", "Eg elska þig"
       ];
       const featuredPhrases = [
         "Te quiero", "Loca", "Un mes", "Me encantas", "Mi vida",
         "Qué suerte", "Contigo", "Mi favorita", "Siempre tú"
       ];
       const colors = ["#fff5f5", "#ffdce8", "#f7a8cb", "#ec73ad", "#d94b94", "#ffc5dc"];
-      const petalColors = ["#ffd54f", "#ffe477", "#ffbf36", "#fff0a8", "#f6a925"];
-      const wordParticles = [];
+      const heartParticles = [];
+      const heartBoundary = [];
       const flowers = [];
       const canvas = document.getElementById("heart-canvas");
       const context = canvas.getContext("2d");
@@ -332,6 +380,13 @@
       let pixelRatio = 1;
       let lastTouchTime = 0;
       let countdownInterval;
+      let heartScale = 1;
+      let camera = { zoom: 1, x: 0, y: 0 };
+      let manualRotation = 0;
+      let drag = null;
+      let pinch = null;
+      let suppressClickUntil = 0;
+      const activePointers = new Map();
 
       // Cambia este destino si quieres enlazar otra página principal.
       document.getElementById("back-link").href = "../index.html";
@@ -361,212 +416,241 @@
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        heartScale = Math.min(width * 0.43, height * 0.31);
+        clampCamera();
       }
 
       function heartContains(x, y) {
-        const sum = x * x + y * y - 1;
-        return sum * sum * sum - x * x * y * y * y <= 0;
+        const nx = x * 1.15;
+        const ny = y * 1.15 + 0.1;
+        const sum = nx * nx + ny * ny - 1;
+        return sum * sum * sum - nx * nx * ny * ny * ny <= 0;
       }
 
-      function createHeartWords() {
-        for (let index = 0; index < 680; index += 1) {
+      function createHeartParticles() {
+        const thickness = 0.42;
+        let featuredIndex = 0;
+        let languageIndex = 0;
+
+        for (let index = 0; index < 480; index += 1) {
           let x;
           let y;
+          let value;
+          let attempts = 0;
           do {
-            x = Math.random() * 2.16 - 1.08;
-            y = Math.random() * 2.2 - 1.08;
-          } while (!heartContains(x, y));
+            x = Math.random() * 2 - 1;
+            y = Math.random() * 2 - 1;
+            const nx = x * 1.15;
+            const ny = y * 1.15 + 0.1;
+            const sum = nx * nx + ny * ny - 1;
+            value = sum * sum * sum - nx * nx * ny * ny * ny;
+            attempts += 1;
+          } while (value > 0 && attempts < 500);
 
-          const z = Math.random() * 2 - 1;
-          const depthScale = 0.76 + Math.sqrt(1 - z * z) * 0.24;
-          x *= depthScale;
-          y *= depthScale;
-          const centerWeight = Math.max(0, 1 - Math.sqrt(x * x * 0.8 + y * y * 0.7));
-          const featured = index % 9 === 0;
+          const depthLimit = thickness * Math.sqrt(Math.max(0, Math.min(1, -value)));
+          const featured = index % 20 < 3;
+          const z = featured
+            ? depthLimit * (0.2 + Math.sqrt(Math.random()) * 0.8)
+            : (Math.random() * 2 - 1) * depthLimit;
+          const centerWeight = Math.max(0, 1 - Math.hypot(x, y + 0.05));
           const phrase = featured
-            ? featuredPhrases[Math.floor(Math.random() * featuredPhrases.length)]
-            : phrases[Math.floor(Math.random() * phrases.length)];
+            ? featuredPhrases[featuredIndex++ % featuredPhrases.length]
+            : phrases[languageIndex++ % phrases.length];
 
-          wordParticles.push({
+          heartParticles.push({
             x,
             y,
             z,
             phrase,
             featured,
-            size: featured
-              ? 0.085 + Math.random() * 0.036 + centerWeight * 0.025
-              : 0.043 + Math.random() * 0.035 + centerWeight * 0.02,
+            centerWeight,
             color: featured ? "#ffd54f" : colors[Math.floor(Math.random() * colors.length)],
-            alpha: featured
-              ? 0.74 + centerWeight * 0.26
-              : 0.32 + centerWeight * 0.62,
-            glow: Math.random()
+            size: featured ? 7.2 + centerWeight * 0.6 : 5.6 + centerWeight * 0.8
           });
         }
-        wordParticles.sort((first, second) => first.z - second.z);
+      }
+
+      function createHeartBoundary() {
+        const leftEdge = [];
+        const rightEdge = [];
+        for (let y = 1; y >= -1; y -= 0.008) {
+          let left = Infinity;
+          let right = -Infinity;
+          for (let x = -1; x <= 1; x += 0.004) {
+            if (heartContains(x, y)) {
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+            }
+          }
+          if (Number.isFinite(left) && right - left > 0.01) {
+            leftEdge.push({ x: left, y });
+            rightEdge.push({ x: right, y });
+          }
+        }
+        heartBoundary.push(...leftEdge, ...rightEdge.reverse());
       }
 
       function createSunflowers() {
-        const positions = [
-          [-0.88, 0.39], [-0.65, 0.69], [-0.32, 0.88],
-          [0.32, 0.88], [0.65, 0.69], [0.88, 0.39]
+        const bouquet = [
+          [-0.82, 0.55, 0.16], [-0.67, 0.94, 0.21], [-0.41, 1.12, 0.16],
+          [0.25, 1.1, 0.21], [0.69, 0.84, 0.18], [0.81, 0.52, 0.18]
         ];
-
-        positions.forEach(([x, y], flowerIndex) => {
-          const petals = [];
-          const center = [];
-          const stem = [];
-          const leaves = [];
-
-          for (let petal = 0; petal < 14; petal += 1) {
-            const angle = (petal / 14) * Math.PI * 2;
-            for (let step = 1; step <= 4; step += 1) {
-              const distance = 0.043 + step * 0.019;
-              const halfWidth = Math.sin((step / 5) * Math.PI) * 0.022;
-              for (const side of [-1, 1]) {
-                const spread = (Math.random() - 0.5) * halfWidth * 2;
-                petals.push({
-                  x: Math.cos(angle) * distance - Math.sin(angle) * spread,
-                  y: Math.sin(angle) * distance + Math.cos(angle) * spread,
-                  color: petalColors[Math.floor(Math.random() * petalColors.length)],
-                  size: 1.15 + Math.random() * 1.35,
-                  phase: Math.random() * Math.PI * 2
-                });
-              }
-            }
-          }
-
-          for (let index = 0; index < 38; index += 1) {
-            const angle = index * 2.39996;
-            const radius = 0.039 * Math.sqrt(index / 38);
-            center.push({
-              x: Math.cos(angle) * radius,
-              y: Math.sin(angle) * radius,
-              size: 1.2 + Math.random() * 1.4,
-              phase: Math.random() * Math.PI * 2
-            });
-          }
-
-          for (let index = 0; index < 38; index += 1) {
-            const t = (index + Math.random() * 0.8) / 38;
-            stem.push({ t, side: Math.random() - 0.5 });
-          }
-
-          for (const side of [-1, 1]) {
-            for (let index = 0; index < 18; index += 1) {
-              const t = 0.35 + index / 40;
-              const along = (index / 17) * 0.13;
-              const across = Math.sin((index / 17) * Math.PI) * 0.027;
-              leaves.push({
-                t,
-                side,
-                along,
-                across: (Math.random() - 0.5) * across * 2,
-                color: Math.random() > 0.3 ? "#85b76a" : "#b0ce73",
-                size: 1.1 + Math.random() * 1.1
-              });
-            }
-          }
-
-          flowers.push({
-            x,
-            y,
-            phase: flowerIndex * 1.17,
-            petals,
-            center,
-            stem,
-            leaves
-          });
+        bouquet.forEach(([x, y, size], index) => {
+          flowers.push({ x, y, size, phase: index * 1.13 });
         });
       }
 
-      function drawParticle(x, y, radius, color, alpha, glow) {
-        context.globalAlpha = alpha;
-        context.fillStyle = color;
-        if (glow) {
-          context.shadowColor = color;
-          context.shadowBlur = radius * 3.5;
-        } else {
-          context.shadowBlur = 0;
-        }
-        context.beginPath();
-        context.arc(x, y, radius, 0, Math.PI * 2);
-        context.fill();
-      }
-
-      function drawStem(flower, scale, centerX, centerY, time) {
-        const sway = reduceMotion ? 0 : Math.sin(time / 1600 + flower.phase) * 0.018;
-        const baseX = flower.x * 0.15;
-        const baseY = (height * 0.96 - centerY) / scale;
-        const curve = flower.x * 0.14;
-        const pointOnStem = (t) => {
-          const inverse = 1 - t;
-          const x = inverse * inverse * flower.x + 2 * inverse * t * (flower.x * 0.55 + curve) + t * t * baseX;
-          const y = inverse * inverse * flower.y + 2 * inverse * t * (flower.y * 0.45 + baseY * 0.2) + t * t * baseY;
-          return { x: x + sway * t, y };
+      function pointOnCurve(points, t) {
+        const inverse = 1 - t;
+        return {
+          x: inverse ** 3 * points[0].x + 3 * inverse ** 2 * t * points[1].x + 3 * inverse * t ** 2 * points[2].x + t ** 3 * points[3].x,
+          y: inverse ** 3 * points[0].y + 3 * inverse ** 2 * t * points[1].y + 3 * inverse * t ** 2 * points[2].y + t ** 3 * points[3].y
         };
-
-        flower.stem.forEach(({ t, side }) => {
-          const point = pointOnStem(t);
-          drawParticle(
-            centerX + point.x * scale + side * 1.5,
-            centerY + point.y * scale,
-            1.1 + (1 - t) * 0.45,
-            t > 0.93 ? "#b3a65d" : "#739a52",
-            0.58 + Math.random() * 0.22,
-            false
-          );
-        });
-
-        flower.leaves.forEach((leaf) => {
-          const point = pointOnStem(leaf.t);
-          drawParticle(
-            centerX + (point.x + leaf.side * leaf.along) * scale + sway * scale,
-            centerY + (point.y + leaf.side * leaf.across) * scale,
-            leaf.size,
-            leaf.color,
-            0.72,
-            leaf.size > 1.8
-          );
-        });
-
-        return sway;
       }
 
-      function drawSunflowers(time, scale, centerX, centerY) {
-        flowers.forEach((flower) => {
-          const sway = drawStem(flower, scale, centerX, centerY, time);
-          context.save();
-          context.translate(centerX + (flower.x + sway) * scale, centerY + flower.y * scale);
-          if (!reduceMotion) {
-            context.rotate(Math.sin(time / 1700 + flower.phase) * 0.035);
-          }
-          flower.petals.forEach((particle) => {
-            const shimmer = reduceMotion ? 0.82 : 0.66 + (Math.sin(time / 380 + particle.phase) + 1) * 0.17;
-            drawParticle(
-              particle.x * scale,
-              particle.y * scale,
-              particle.size,
-              particle.color,
-              shimmer,
-              shimmer > 0.94
-            );
-          });
-          flower.center.forEach((particle) => {
-            const shimmer = reduceMotion ? 0.9 : 0.72 + (Math.sin(time / 310 + particle.phase) + 1) * 0.14;
-            drawParticle(
-              particle.x * scale,
-              particle.y * scale,
-              particle.size,
-              particle.phase > 3 ? "#713c25" : "#63351f",
-              shimmer,
-              shimmer > 0.93
-            );
-          });
-          context.restore();
-        });
-        context.globalAlpha = 1;
+      function drawLeaf(x, y, angle, length, width) {
+        context.save();
+        context.translate(x, y);
+        context.rotate(angle);
+        const fill = context.createLinearGradient(0, 0, length, 0);
+        fill.addColorStop(0, "#29472c");
+        fill.addColorStop(0.55, "#739b4c");
+        fill.addColorStop(1, "#3b682f");
+        context.beginPath();
+        context.moveTo(0, 0);
+        context.quadraticCurveTo(length * 0.32, -width * 0.78, length, 0);
+        context.quadraticCurveTo(length * 0.34, width * 0.68, 0, 0);
+        context.fillStyle = fill;
+        context.shadowColor = "rgba(120, 169, 85, 0.48)";
+        context.shadowBlur = 5;
+        context.fill();
         context.shadowBlur = 0;
+        context.strokeStyle = "rgba(190, 216, 130, 0.5)";
+        context.lineWidth = 0.75;
+        context.beginPath();
+        context.moveTo(1, 0);
+        context.quadraticCurveTo(length * 0.4, 0, length * 0.88, 0);
+        context.stroke();
+        context.restore();
+      }
+
+      function drawStems(time, scale, centerX, centerY) {
+        flowers.forEach((flower, index) => {
+          const sway = reduceMotion ? 0 : Math.sin(time / 1850 + flower.phase) * 0.018;
+          const start = {
+            x: centerX + (flower.x + sway) * scale,
+            y: centerY + flower.y * scale + flower.size * scale * 0.24
+          };
+          const end = {
+            x: centerX + flower.x * scale * 0.12 + (index - 2.5) * scale * 0.018,
+            y: height * 0.97
+          };
+          const points = [
+            start,
+            { x: start.x + (end.x - start.x) * 0.2 + flower.x * scale * 0.08, y: start.y + (end.y - start.y) * 0.31 },
+            { x: start.x + (end.x - start.x) * 0.82 - flower.x * scale * 0.06, y: start.y + (end.y - start.y) * 0.76 },
+            end
+          ];
+          const stem = context.createLinearGradient(start.x, start.y, end.x, end.y);
+          stem.addColorStop(0, "#a4b35b");
+          stem.addColorStop(0.35, "#557d3a");
+          stem.addColorStop(1, "#294a2c");
+          context.beginPath();
+          context.moveTo(start.x, start.y);
+          context.bezierCurveTo(points[1].x, points[1].y, points[2].x, points[2].y, end.x, end.y);
+          context.strokeStyle = stem;
+          context.lineWidth = Math.max(1.5, scale * 0.016);
+          context.lineCap = "round";
+          context.shadowColor = "rgba(113, 155, 73, 0.34)";
+          context.shadowBlur = 5;
+          context.stroke();
+          context.shadowBlur = 0;
+
+          [0.35, 0.56, 0.73].forEach((t, leafIndex) => {
+            const point = pointOnCurve(points, t);
+            const next = pointOnCurve(points, t + 0.01);
+            const tangent = Math.atan2(next.y - point.y, next.x - point.x);
+            const side = (leafIndex + index) % 2 ? -1 : 1;
+            drawLeaf(
+              point.x,
+              point.y,
+              tangent + side * 0.68,
+              scale * (0.14 + (leafIndex % 2) * 0.025),
+              scale * 0.048
+            );
+          });
+        });
+      }
+
+      function drawPetalLayer(radius, count, base, length, width, offset, colors) {
+        const gradient = context.createLinearGradient(0, -base - length, 0, -base);
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(0.48, colors[1]);
+        gradient.addColorStop(1, colors[2]);
+        context.fillStyle = gradient;
+        context.shadowColor = "rgba(255, 184, 45, 0.48)";
+        context.shadowBlur = 6;
+        for (let index = 0; index < count; index += 1) {
+          context.save();
+          context.rotate(offset + index * Math.PI * 2 / count);
+          context.beginPath();
+          context.moveTo(-width * 0.12, -base);
+          context.quadraticCurveTo(-width * 0.72, -base - length * 0.48, -width * 0.12, -base - length * 0.9);
+          context.quadraticCurveTo(0, -base - length, width * 0.12, -base - length * 0.9);
+          context.quadraticCurveTo(width * 0.72, -base - length * 0.48, width * 0.12, -base);
+          context.closePath();
+          context.fill();
+          context.strokeStyle = "rgba(255, 238, 154, 0.42)";
+          context.lineWidth = 0.65;
+          context.stroke();
+          context.restore();
+        }
+        context.shadowBlur = 0;
+      }
+
+      function drawSunflower(flower, index, time, scale, centerX, centerY) {
+        const sway = reduceMotion ? 0 : Math.sin(time / 1800 + flower.phase) * 0.035;
+        const x = centerX + (flower.x + sway) * scale;
+        const y = centerY + flower.y * scale;
+        const radius = flower.size * scale;
+        context.save();
+        context.translate(x, y);
+        context.rotate(sway * 0.4);
+        drawPetalLayer(
+          radius, 22, radius * 0.18, radius * 0.98, radius * 0.22, 0,
+          ["#ffcf4d", "#f7a91f", "#c96b16"]
+        );
+        drawPetalLayer(
+          radius, 18, radius * 0.13, radius * 0.77, radius * 0.18, Math.PI / 18,
+          ["#fff0a1", "#ffd34e", "#e89a1b"]
+        );
+
+        const center = context.createRadialGradient(-radius * 0.1, -radius * 0.12, radius * 0.02, 0, 0, radius * 0.4);
+        center.addColorStop(0, "#8a4d24");
+        center.addColorStop(0.55, "#48271c");
+        center.addColorStop(1, "#25140f");
+        context.beginPath();
+        context.arc(0, 0, radius * 0.36, 0, Math.PI * 2);
+        context.fillStyle = center;
+        context.shadowColor = "rgba(245, 172, 48, 0.52)";
+        context.shadowBlur = 9;
+        context.fill();
+        context.shadowBlur = 0;
+
+        for (let dot = 0; dot < 92; dot += 1) {
+          const angle = dot * 2.399963;
+          const distance = radius * 0.33 * Math.sqrt((dot + 0.5) / 92);
+          const dotRadius = 0.55 + (dot % 4) * 0.16;
+          context.beginPath();
+          context.arc(Math.cos(angle) * distance, Math.sin(angle) * distance, dotRadius, 0, Math.PI * 2);
+          context.fillStyle = dot % 5 === 0 ? "#d59b42" : dot % 2 ? "#382019" : "#6f3b20";
+          context.fill();
+        }
+
+        if (!reduceMotion && Math.sin(time / 320 + index * 1.8) > 0.9) {
+          drawFourPointStar(radius * 0.9, -radius * 0.65, 4.5, 0.9, "#fff0a1");
+        }
+        context.restore();
       }
 
       function drawFourPointStar(x, y, radius, alpha, color) {
@@ -576,106 +660,322 @@
         context.globalAlpha = alpha;
         context.fillStyle = color;
         context.shadowColor = color;
-        context.shadowBlur = radius * 2.5;
+        context.shadowBlur = radius * 2;
         context.beginPath();
         context.moveTo(0, -radius);
-        context.lineTo(radius * 0.23, -radius * 0.23);
+        context.lineTo(radius * 0.22, -radius * 0.22);
         context.lineTo(radius, 0);
-        context.lineTo(radius * 0.23, radius * 0.23);
+        context.lineTo(radius * 0.22, radius * 0.22);
         context.lineTo(0, radius);
-        context.lineTo(-radius * 0.23, radius * 0.23);
+        context.lineTo(-radius * 0.22, radius * 0.22);
         context.lineTo(-radius, 0);
-        context.lineTo(-radius * 0.23, -radius * 0.23);
+        context.lineTo(-radius * 0.22, -radius * 0.22);
         context.closePath();
         context.fill();
         context.restore();
       }
 
-      function drawHeart(time, scale, centerX, centerY) {
-        const pulse = reduceMotion ? 1 : 1 + Math.sin(time / 1150) * 0.012;
-        const heartScale = scale * pulse;
-        const turn = reduceMotion ? 0 : Math.sin(time / 4200) * 0.28;
-
-        context.save();
-        context.translate(centerX, centerY);
-        context.scale(heartScale, -heartScale);
+      function traceHeart(centerX, centerY, scale, rotation, pulse) {
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
         context.beginPath();
-        context.moveTo(0, 5 / 16);
-        for (let angle = 0; angle <= Math.PI * 2 + 0.025; angle += 0.025) {
-          const x = 16 * Math.pow(Math.sin(angle), 3) / 17;
-          const y = (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) / 16;
-          context.lineTo(x, y);
-        }
+        heartBoundary.forEach((point, index) => {
+          const xRot = point.x * cosine;
+          const zRot = -point.x * sine;
+          const perspective = 2.4 / (2.4 - zRot);
+          const px = centerX + xRot * scale * pulse * perspective;
+          const py = centerY - point.y * scale * pulse * perspective;
+          if (index === 0) context.moveTo(px, py);
+          else context.lineTo(px, py);
+        });
         context.closePath();
-        const fill = context.createRadialGradient(-0.2, 0.4, 0.05, 0, 0, 1.3);
-        fill.addColorStop(0, "rgba(255, 156, 201, 0.2)");
-        fill.addColorStop(0.62, "rgba(195, 54, 119, 0.14)");
-        fill.addColorStop(1, "rgba(91, 14, 50, 0.03)");
+      }
+
+      function selectReadableWords(scale, pulse, centerY) {
+        const selected = [];
+        const cells = new Map();
+        const cellSize = 18;
+        const boundsFor = (particle) => {
+          const size = particle.size * particle.perspective * pulse / Math.sqrt(camera.zoom);
+          context.font = `${particle.featured ? 700 : 500} ${size}px Montserrat, sans-serif`;
+          const textWidth = context.measureText(particle.phrase).width;
+          const textHeight = size * 1.08;
+          const normalizedX = (particle.screenX - width / 2) / (scale * pulse);
+          const normalizedY = (centerY - particle.screenY) / (scale * pulse);
+          const halfWidth = textWidth / (2 * scale * pulse);
+          const halfHeight = textHeight / (2 * scale * pulse);
+          if (
+            !heartContains(normalizedX, normalizedY) ||
+            !heartContains(normalizedX - halfWidth, normalizedY - halfHeight) ||
+            !heartContains(normalizedX + halfWidth, normalizedY - halfHeight) ||
+            !heartContains(normalizedX - halfWidth, normalizedY + halfHeight) ||
+            !heartContains(normalizedX + halfWidth, normalizedY + halfHeight)
+          ) {
+            return null;
+          }
+          return {
+            left: particle.screenX - textWidth / 2 - 0.8,
+            right: particle.screenX + textWidth / 2 + 0.8,
+            top: particle.screenY - textHeight / 2 - 0.8,
+            bottom: particle.screenY + textHeight / 2 + 0.8
+          };
+        };
+        const cellKeys = (box) => {
+          const keys = [];
+          for (let x = Math.floor(box.left / cellSize); x <= Math.floor(box.right / cellSize); x += 1) {
+            for (let y = Math.floor(box.top / cellSize); y <= Math.floor(box.bottom / cellSize); y += 1) {
+              keys.push(`${x},${y}`);
+            }
+          }
+          return keys;
+        };
+        const collides = (box, keys) => keys.some((key) =>
+          (cells.get(key) || []).some((other) =>
+            box.left < other.right && box.right > other.left &&
+            box.top < other.bottom && box.bottom > other.top
+          )
+        );
+        const place = (particle) => {
+          const box = boundsFor(particle);
+          if (!box) return false;
+          const keys = cellKeys(box);
+          if (collides(box, keys)) return false;
+          particle.box = box;
+          selected.push(particle);
+          keys.forEach((key) => {
+            if (!cells.has(key)) cells.set(key, []);
+            cells.get(key).push(box);
+          });
+          return true;
+        };
+
+        const featuredPlaced = [];
+        featuredPhrases.forEach((phrase) => {
+          const candidates = heartParticles
+            .filter((particle) => particle.featured && particle.phrase === phrase)
+            .sort((first, second) => second.rotatedZ - first.rotatedZ);
+          let choice = null;
+          let bestScore = -Infinity;
+          candidates.forEach((particle) => {
+            const box = boundsFor(particle);
+            if (!box || collides(box, cellKeys(box))) return;
+            const nearest = featuredPlaced.length
+              ? Math.min(...featuredPlaced.map((item) =>
+                Math.hypot(item.screenX - particle.screenX, item.screenY - particle.screenY)
+              ))
+              : 0;
+            const score = nearest + particle.centerWeight * 32 + particle.rotatedZ * 12;
+            if (score > bestScore) {
+              bestScore = score;
+              choice = particle;
+            }
+          });
+          if (choice && place(choice)) featuredPlaced.push(choice);
+        });
+
+        heartParticles
+          .filter((particle) => !particle.featured)
+          .sort((first, second) => second.rotatedZ - first.rotatedZ)
+          .forEach(place);
+        return selected.sort((first, second) => first.rotatedZ - second.rotatedZ);
+      }
+
+      function drawHeart(time, scale, centerX, centerY) {
+        const seconds = time / 1000;
+        const pulse = reduceMotion ? 1 : 1 + 0.04 * Math.sin(seconds * 4.5);
+        const rotation = (reduceMotion ? 0 : time * 0.000012) + manualRotation;
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
+
+        heartParticles.forEach((particle) => {
+          const xRot = particle.x * cosine + particle.z * sine;
+          particle.rotatedZ = -particle.x * sine + particle.z * cosine;
+          particle.perspective = 2.4 / (2.4 - particle.rotatedZ);
+          particle.screenX = centerX + xRot * scale * pulse * particle.perspective;
+          particle.screenY = centerY - particle.y * scale * pulse * particle.perspective;
+        });
+        heartParticles.sort((first, second) => first.rotatedZ - second.rotatedZ);
+
+        traceHeart(centerX, centerY, scale, rotation, pulse);
+        const fill = context.createRadialGradient(
+          centerX - scale * 0.14, centerY - scale * 0.3, scale * 0.03,
+          centerX, centerY, scale * 1.08
+        );
+        fill.addColorStop(0, "rgba(255, 132, 190, 0.13)");
+        fill.addColorStop(0.65, "rgba(193, 52, 112, 0.1)");
+        fill.addColorStop(1, "rgba(91, 14, 50, 0.02)");
         context.fillStyle = fill;
-        context.shadowColor = "rgba(248, 107, 176, 0.62)";
-        context.shadowBlur = 0.13;
+        context.shadowColor = "rgba(248, 107, 176, 0.58)";
+        context.shadowBlur = 20;
         context.fill();
-        context.clip();
+        context.shadowBlur = 0;
+        context.strokeStyle = "rgba(255, 190, 218, 0.48)";
+        context.lineWidth = 1;
+        context.stroke();
 
-        wordParticles.forEach((word, index) => {
-          const projectedZ = word.z * 0.37;
-          const perspective = 1 / (1 - projectedZ * 0.18);
-          const rotatedX = word.x * Math.cos(turn) + projectedZ * Math.sin(turn);
-          const projectedX = rotatedX * perspective;
-          const projectedY = word.y * perspective;
-          const centralGlow = word.glow > 0.75 && !word.featured;
-          const edgeSoftness = Math.max(0.38, 1 - Math.max(0, Math.sqrt(word.x * word.x + word.y * word.y) - 0.48) * 0.7);
-          const alpha = word.alpha * edgeSoftness * (0.65 + (word.z + 1) * 0.17);
-          context.globalAlpha = alpha;
-          context.fillStyle = word.color;
-          context.font = `${word.featured ? 600 : 500} ${word.size}px Montserrat, sans-serif`;
-          context.textAlign = "center";
-          context.textBaseline = "middle";
-          context.shadowColor = word.color;
-          context.shadowBlur = word.featured ? 0.028 : centralGlow ? 0.022 : 0.007;
-          context.fillText(word.phrase, projectedX, projectedY, 0.82);
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        const readableWords = selectReadableWords(scale, pulse, centerY);
+        readableWords.forEach((particle, index) => {
+          const depth = Math.max(0, Math.min(1, (particle.rotatedZ + 0.42) / 0.84));
+          const size = particle.size * particle.perspective * pulse / Math.sqrt(camera.zoom);
+          context.globalAlpha = particle.featured ? 0.72 + depth * 0.2 : 0.3 + depth * 0.45;
+          context.font = `${particle.featured ? 600 : 500} ${size}px Montserrat, sans-serif`;
+          context.fillStyle = particle.color;
+          context.shadowColor = particle.featured ? "rgba(255, 213, 79, 0.5)" : particle.color;
+          context.shadowBlur = particle.featured ? 1.2 : 0;
+          context.fillText(particle.phrase, particle.screenX, particle.screenY);
 
-          if (index % 83 === 0 && !reduceMotion) {
-            const twinkle = (Math.sin(time / 260 + index) + 1) / 2;
-            if (twinkle > 0.72) {
-              drawFourPointStar(projectedX, projectedY, 0.025 + twinkle * 0.022, twinkle, "#fff2fc");
+          if (!reduceMotion && index % 31 === 0) {
+            const shimmer = (Math.sin(time / 360 + index * 1.73) + 1) / 2;
+            if (shimmer > 0.9) {
+              drawFourPointStar(particle.screenX, particle.screenY, 2.5 + shimmer * 2, shimmer, "#fff4fa");
             }
           }
         });
-
-        context.restore();
         context.globalAlpha = 1;
         context.shadowBlur = 0;
-
-        for (let index = 0; index < 15; index += 1) {
-          const angle = index * 2.399;
-          const x = Math.sin(angle * 1.1) * (0.23 + (index % 4) * 0.15);
-          const y = Math.cos(angle) * (0.22 + (index % 3) * 0.18);
-          const twinkle = reduceMotion ? 0.62 : (Math.sin(time / 340 + index * 1.9) + 1) / 2;
-          if (twinkle > 0.63 && heartContains(x, y)) {
-            drawFourPointStar(
-              centerX + x * heartScale,
-              centerY - y * heartScale,
-              2.5 + twinkle * 3.3,
-              0.3 + twinkle * 0.7,
-              index % 2 ? "#fff2fc" : "#ffd54f"
-            );
-          }
-        }
       }
 
       function drawScene(time) {
         context.clearRect(0, 0, width, height);
         if (width && height) {
-          const scale = Math.min(width * 0.46, height * 0.37);
           const centerX = width / 2;
           const centerY = height * 0.385;
-          drawSunflowers(time, scale, centerX, centerY);
+          const scale = heartScale;
+          context.save();
+          context.translate(centerX + camera.x, centerY + camera.y);
+          context.scale(camera.zoom, camera.zoom);
+          context.translate(-centerX, -centerY);
+          drawStems(time, scale, centerX, centerY);
           drawHeart(time, scale, centerX, centerY);
+          flowers.forEach((flower, index) =>
+            drawSunflower(flower, index, time, scale, centerX, centerY)
+          );
+          context.restore();
         }
-
         window.requestAnimationFrame(drawScene);
       }
+
+      function clampCamera() {
+        camera.zoom = Math.max(1, Math.min(4, camera.zoom));
+        const maxX = width * (camera.zoom - 1) / 2;
+        const maxY = height * (camera.zoom - 1) / 2;
+        camera.x = Math.max(-maxX, Math.min(maxX, camera.x));
+        camera.y = Math.max(-maxY, Math.min(maxY, camera.y));
+      }
+
+      function zoomAt(x, y, factor) {
+        const nextZoom = Math.max(1, Math.min(4, camera.zoom * factor));
+        const currentZoom = camera.zoom;
+        camera.x = x - width / 2 - ((x - width / 2 - camera.x) / currentZoom) * nextZoom;
+        camera.y = y - height / 2 - ((y - height / 2 - camera.y) / currentZoom) * nextZoom;
+        camera.zoom = nextZoom;
+        clampCamera();
+      }
+
+      function pointerPosition(event) {
+        const bounds = canvas.getBoundingClientRect();
+        return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      }
+
+      function beginPinch() {
+        const points = Array.from(activePointers.values());
+        if (points.length < 2) return;
+        const midpoint = {
+          x: (points[0].x + points[1].x) / 2,
+          y: (points[0].y + points[1].y) / 2
+        };
+        pinch = {
+          distance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+          zoom: camera.zoom,
+          anchorX: (midpoint.x - width / 2 - camera.x) / camera.zoom + width / 2,
+          anchorY: (midpoint.y - height / 2 - camera.y) / camera.zoom + height / 2
+        };
+        drag = null;
+      }
+
+      function handlePointerDown(event) {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        const point = pointerPosition(event);
+        activePointers.set(event.pointerId, point);
+        canvas.setPointerCapture(event.pointerId);
+        if (activePointers.size === 1) {
+          drag = { id: event.pointerId, startX: point.x, startY: point.y, lastX: point.x, lastY: point.y, moved: false };
+        } else if (activePointers.size === 2) {
+          beginPinch();
+          drag = { moved: true };
+        }
+      }
+
+      function handlePointerMove(event) {
+        if (!activePointers.has(event.pointerId)) return;
+        const point = pointerPosition(event);
+        activePointers.set(event.pointerId, point);
+
+        if (activePointers.size >= 2 && pinch) {
+          const points = Array.from(activePointers.values());
+          const midpointX = (points[0].x + points[1].x) / 2;
+          const midpointY = (points[0].y + points[1].y) / 2;
+          const distance = Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y));
+          camera.zoom = Math.max(1, Math.min(4, pinch.zoom * distance / pinch.distance));
+          camera.x = midpointX - width / 2 - (pinch.anchorX - width / 2) * camera.zoom;
+          camera.y = midpointY - height / 2 - (pinch.anchorY - height / 2) * camera.zoom;
+          clampCamera();
+          return;
+        }
+
+        if (drag && activePointers.size === 1) {
+          const deltaX = point.x - drag.lastX;
+          const deltaY = point.y - drag.lastY;
+          if (Math.hypot(point.x - drag.startX, point.y - drag.startY) > 4) {
+            drag.moved = true;
+          }
+          if (drag.moved) {
+            manualRotation += deltaX * 0.008;
+            camera.y += deltaY;
+            clampCamera();
+          }
+          drag.lastX = point.x;
+          drag.lastY = point.y;
+        }
+      }
+
+      function handlePointerEnd(event) {
+        activePointers.delete(event.pointerId);
+        if (drag && drag.moved) suppressClickUntil = Date.now() + 700;
+        if (activePointers.size === 0) {
+          drag = null;
+          pinch = null;
+          return;
+        }
+        if (activePointers.size === 1) {
+          const [id, point] = Array.from(activePointers.entries())[0];
+          pinch = null;
+          drag = { id, startX: point.x, startY: point.y, lastX: point.x, lastY: point.y, moved: true };
+        }
+      }
+
+      canvas.addEventListener("pointerdown", handlePointerDown);
+      canvas.addEventListener("pointermove", handlePointerMove);
+      canvas.addEventListener("pointerup", handlePointerEnd);
+      canvas.addEventListener("pointercancel", handlePointerEnd);
+      canvas.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        const point = pointerPosition(event);
+        zoomAt(point.x, point.y, Math.exp(-event.deltaY * 0.001));
+      }, { passive: false });
+
+      document.getElementById("zoom-in").addEventListener("click", () => {
+        zoomAt(width / 2, height * 0.385, 1.25);
+      });
+      document.getElementById("zoom-out").addEventListener("click", () => {
+        zoomAt(width / 2, height * 0.385, 0.8);
+      });
+      document.getElementById("zoom-reset").addEventListener("click", () => {
+        camera = { zoom: 1, x: 0, y: 0 };
+        manualRotation = 0;
+      });
 
       function updateCountdown() {
         const target = new Date(2026, 11, 26, 16, 0, 0, 0).getTime();
@@ -714,15 +1014,14 @@
       }
 
       document.addEventListener("touchstart", (event) => {
-        const touch = event.changedTouches[0];
-        if (touch) {
-          lastTouchTime = Date.now();
+        lastTouchTime = Date.now();
+        for (const touch of event.changedTouches) {
           burstAt(touch.clientX, touch.clientY);
         }
       }, { passive: true });
 
       document.addEventListener("click", (event) => {
-        if (Date.now() - lastTouchTime > 700) {
+        if (Date.now() - lastTouchTime > 700 && Date.now() > suppressClickUntil) {
           burstAt(event.clientX, event.clientY);
         }
       });
@@ -730,7 +1029,8 @@
       new ResizeObserver(resizeCanvas).observe(stage);
       window.addEventListener("resize", resizeCanvas, { passive: true });
       setupAmbient();
-      createHeartWords();
+      createHeartParticles();
+      createHeartBoundary();
       createSunflowers();
       resizeCanvas();
       countdownInterval = window.setInterval(updateCountdown, 1000);
