@@ -349,21 +349,6 @@
       font: 500 clamp(0.62rem, 2.1vw, 0.76rem)/1.35 system-ui, sans-serif;
     }
 
-    .polaroid__caption {
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      left: 7px;
-      overflow: hidden;
-      color: rgba(100, 16, 38, 0.68);
-      font: 600 0.52rem/1.2 system-ui, sans-serif;
-      letter-spacing: 0.11em;
-      text-align: center;
-      text-overflow: ellipsis;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
     @keyframes deal-card {
       0% {
         opacity: 0;
@@ -454,11 +439,6 @@
         font-size: 1rem;
       }
 
-      .polaroid__caption {
-        bottom: 5px;
-        font-size: 0.46rem;
-      }
-
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -532,7 +512,6 @@
         { number: 1, src: "../assets/recuerdo-01.jpg", caption: "Nuestra calle" },
         { number: 2, src: "../assets/recuerdo-02.jpg", caption: "Juntos contra el mundo" },
         { number: 3, src: "../assets/recuerdo-03.jpg", caption: "Tu aro" },
-        { number: 6, src: "../assets/recuerdo-06.jpg", caption: "Juntos" },
         { number: 4, src: "../assets/recuerdo-04.jpg", caption: "Un beso y un recuerdo" },
         { number: 5, src: "../assets/recuerdo-05.jpg", caption: "Bajo el árbol" },
         { number: 7, src: "../assets/IMG-20261212-WA0009.jpg", caption: "Recuerdo 7" },
@@ -544,6 +523,12 @@
         { number: 13, src: "../assets/IMG-20261219-WA0133.jpg", caption: "Recuerdo 13" },
         { number: 14, src: "../assets/IMG-20261219-WA0200.jpg", caption: "Recuerdo 14" },
       ];
+      const finalPhoto = { number: 6, src: "../assets/recuerdo-06.jpg", caption: "Juntos" };
+      for (let index = photos.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [photos[index], photos[randomIndex]] = [photos[randomIndex], photos[index]];
+      }
+      photos.push(finalPhoto);
       const photoImages = photos.map(({ src }) => {
         const image = new Image();
         image.decoding = "async";
@@ -780,11 +765,7 @@
         placeholder.hidden = imageAvailable;
         placeholder.append(ornament, title, subtitle);
 
-        const caption = document.createElement("span");
-        caption.className = "polaroid__caption";
-        caption.textContent = photo.caption || "Un recuerdo para siempre";
-
-        card.append(image, placeholder, caption);
+        card.append(image, placeholder);
         pile.appendChild(card);
 
         card.addEventListener("animationend", (event) => {
