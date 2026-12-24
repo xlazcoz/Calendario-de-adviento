@@ -12,7 +12,6 @@
   const TOTAL_DAYS = 24;
   const DECEMBER = 11; // 0 = enero
   const DATA_URL = "dias.json";
-  const DAY_25_ENABLED = false;
   const ARROW_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -212,9 +211,7 @@
 
   function isDay25Unlocked() {
     const date = new Date();
-    return DAY_25_ENABLED && (
-      isPreview || (date.getMonth() === DECEMBER && date.getDate() >= 25)
-    );
+    return isPreview || (date.getMonth() === DECEMBER && date.getDate() >= 26);
   }
 
   function createDay25Card() {
@@ -227,40 +224,21 @@
     } else {
       card.setAttribute(
         "aria-label",
-        DAY_25_ENABLED
-          ? "Día 25, cerrado. Se abrirá el 25 de diciembre."
-          : "Día 25, cerrado temporalmente."
+        "Día 25, cerrado. Se abrirá el 26 de diciembre."
       );
     }
     card.innerHTML = `
       <span class="card__orn" aria-hidden="true">✦</span>
-      <span class="card__label">${
-        unlocked
-          ? "El calendario continúa"
-          : DAY_25_ENABLED
-            ? "Un último día por llegar"
-            : "El cierre está en pausa"
-      }</span>
+      <span class="card__label">${unlocked ? "El calendario continúa" : "Un último día por llegar"}</span>
       <span class="card__num">25</span>
-      <span class="card__status">${
-        unlocked
-          ? "Abrir el cierre especial"
-          : DAY_25_ENABLED
-            ? "Se abre el 25 de diciembre"
-            : "Próximamente"
-      }</span>
+      <span class="card__status">${unlocked ? "Abrir el cierre especial" : "Se abre el 26 de diciembre"}</span>
     `;
     return card;
   }
 
   function scheduleDay25UnlockRefresh() {
     const date = new Date();
-    if (
-      !DAY_25_ENABLED ||
-      isPreview ||
-      date.getMonth() !== DECEMBER ||
-      date.getDate() >= 25
-    ) return;
+    if (isPreview || date.getMonth() !== DECEMBER || date.getDate() >= 26) return;
 
     const nextMidnight = new Date(
       date.getFullYear(),
@@ -377,11 +355,9 @@
     if (!isDecember) {
       els.status.textContent = "El calendario se abre el 1 de diciembre.";
     } else if (hasOpenedAllDays()) {
-      els.status.textContent = !DAY_25_ENABLED
-        ? "El cierre especial está desactivado por ahora."
-        : isDay25Unlocked()
-          ? "Los 24 días están abiertos. Ya puedes descubrir el cierre especial."
-          : "Los 24 días están abiertos. El cierre se desbloquea el 25 de diciembre.";
+      els.status.textContent = isDay25Unlocked()
+        ? "Los 24 días están abiertos. Ya puedes descubrir el cierre especial."
+        : "Los 24 días están abiertos. El cierre se desbloquea el 26 de diciembre.";
     } else if (unlockedThrough >= TOTAL_DAYS) {
       els.status.textContent = "Ya están todas las casillas abiertas. Feliz Navidad.";
     } else {

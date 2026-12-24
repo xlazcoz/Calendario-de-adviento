@@ -344,60 +344,6 @@
       cursor: pointer;
     }
 
-    .release-lock {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: none;
-      place-content: center;
-      gap: 12px;
-      padding: 28px;
-      text-align: center;
-      background: radial-gradient(circle at 50% 42%, #1a060c 0%, #070204 75%);
-    }
-
-    html.day25-locked #sceneCanvas,
-    html.day25-locked .ui-layer,
-    html.day25-locked .hint-pill,
-    html.day25-locked .reset-btn {
-      display: none;
-    }
-
-    html.day25-locked .release-lock {
-      display: grid;
-    }
-
-    .release-lock__eyebrow {
-      color: var(--gold);
-      font-size: 0.68rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-    }
-
-    .release-lock__title {
-      color: var(--cream);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2rem, 8vw, 3rem);
-      font-weight: 500;
-    }
-
-    .release-lock__message {
-      max-width: 28rem;
-      color: rgba(246, 239, 226, 0.76);
-      font-size: 0.86rem;
-      line-height: 1.7;
-    }
-
-    .release-lock__link {
-      justify-self: center;
-      margin-top: 8px;
-      color: var(--gold-bright);
-      font-size: 0.68rem;
-      letter-spacing: 0.13em;
-      text-decoration: none;
-      text-transform: uppercase;
-    }
-
     @keyframes fadeDown {
       from { opacity: 0; transform: translateY(-12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -460,21 +406,8 @@
     </svg>
   </button>
 
-  <section class="release-lock" id="release-lock" aria-labelledby="release-lock-title">
-    <p class="release-lock__eyebrow">DÍA 25 · EL CIERRE</p>
-    <h1 class="release-lock__title" id="release-lock-title">La sorpresa sigue guardada</h1>
-    <p class="release-lock__message">El contenido del Día 25 está conservado y se activará cuando llegue el momento.</p>
-    <a class="release-lock__link" href="../index.html">Volver al calendario</a>
-  </section>
-
   <script>
     (() => {
-      const DAY_25_ENABLED = false;
-      if (!DAY_25_ENABLED) {
-        document.documentElement.classList.add('day25-locked');
-        return;
-      }
-
       // ============================================================
       // 1. DOM REFERENCES & CANVAS SETUP
       // ============================================================
