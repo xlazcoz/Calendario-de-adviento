@@ -41,6 +41,7 @@
     modalBody: document.getElementById("modalBody"),
     previewBadge: document.getElementById("previewBadge"),
     year: document.getElementById("year"),
+    day25Previous: document.getElementById("day25Previous"),
     day25Return: document.getElementById("day25Return"),
   };
 
@@ -182,6 +183,10 @@
     const allDaysOpened = hasOpenedAllDays();
     const showFinale = allDaysOpened && !isPreviousDaysView;
     els.grid.classList.toggle("grid--finale", showFinale);
+    if (els.day25Previous) {
+      els.day25Previous.hidden = !showFinale;
+      els.day25Previous.href = "index.html?anteriores=1";
+    }
     if (els.day25Return) {
       els.day25Return.hidden = !(allDaysOpened && isPreviousDaysView);
       els.day25Return.href = "index.html";
