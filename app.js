@@ -17,6 +17,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const isPreview = params.get("preview") === "1";
+  const isPreviousDaysView = params.get("anteriores") === "1";
 
   const now = new Date();
   const isDecember = now.getMonth() === DECEMBER;
@@ -40,6 +41,7 @@
     modalBody: document.getElementById("modalBody"),
     previewBadge: document.getElementById("previewBadge"),
     year: document.getElementById("year"),
+    day25Return: document.getElementById("day25Return"),
   };
 
   let days = [];
@@ -118,6 +120,7 @@
 
       render();
       updateChrome();
+      scheduleDay25UnlockRefresh();
     } catch (error) {
       console.error("Error al cargar dias.json:", error);
       showLoadError();
@@ -176,11 +179,71 @@
   function render() {
     els.grid.innerHTML = "";
     const fragment = document.createDocumentFragment();
-    for (const day of days) fragment.appendChild(createCard(day));
+    const allDaysOpened = hasOpenedAllDays();
+    const showFinale = allDaysOpened && !isPreviousDaysView;
+    els.grid.classList.toggle("grid--finale", showFinale);
+    if (els.day25Return) {
+      els.day25Return.hidden = !(allDaysOpened && isPreviousDaysView);
+      els.day25Return.href = "index.html";
+      els.day25Return.textContent = "Volver a la casilla grande del Día 25";
+    }
+
+    if (showFinale) {
+      fragment.appendChild(createDay25Card());
+    } else {
+      for (const day of days) fragment.appendChild(createCard(day));
+    }
+
     els.grid.appendChild(fragment);
     updateProgress();
 
     if (els.status) els.status.classList.remove("is-error");
+  }
+
+  function hasOpenedAllDays() {
+    return days.length === TOTAL_DAYS && days.every((day) => opened.has(day.dia));
+  }
+
+  function isDay25Unlocked() {
+    const date = new Date();
+    return isPreview || (date.getMonth() === DECEMBER && date.getDate() >= 25);
+  }
+
+  function createDay25Card() {
+    const unlocked = isDay25Unlocked();
+    const card = document.createElement(unlocked ? "a" : "div");
+    card.className = `card card--day25${unlocked ? "" : " card--day25-locked"}`;
+    if (unlocked) {
+      card.href = "canvas/dia-25.html";
+      card.setAttribute("aria-label", "Día 25, el cierre especial. Abrir.");
+    } else {
+      card.setAttribute("aria-label", "Día 25, cerrado. Se abrirá el 25 de diciembre.");
+    }
+    card.innerHTML = `
+      <span class="card__orn" aria-hidden="true">✦</span>
+      <span class="card__label">${unlocked ? "El calendario continúa" : "Un último día por llegar"}</span>
+      <span class="card__num">25</span>
+      <span class="card__status">${unlocked ? "Abrir el cierre especial" : "Se abre el 25 de diciembre"}</span>
+    `;
+    return card;
+  }
+
+  function scheduleDay25UnlockRefresh() {
+    const date = new Date();
+    if (isPreview || date.getMonth() !== DECEMBER || date.getDate() >= 25) return;
+
+    const nextMidnight = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate() + 1
+    ).getTime();
+    window.setTimeout(() => {
+      if (hasOpenedAllDays()) {
+        render();
+        updateChrome();
+      }
+      scheduleDay25UnlockRefresh();
+    }, nextMidnight - date.getTime() + 50);
   }
 
   function createCard(day) {
@@ -283,6 +346,10 @@
 
     if (!isDecember) {
       els.status.textContent = "El calendario se abre el 1 de diciembre.";
+    } else if (hasOpenedAllDays()) {
+      els.status.textContent = isDay25Unlocked()
+        ? "Los 24 días están abiertos. Ya puedes descubrir el cierre especial."
+        : "Los 24 días están abiertos. El cierre se desbloquea el 25 de diciembre.";
     } else if (unlockedThrough >= TOTAL_DAYS) {
       els.status.textContent = "Ya están todas las casillas abiertas. Feliz Navidad.";
     } else {
@@ -419,7 +486,12 @@
       ? els.grid.querySelector(`.card[data-day="${activeDayNumber}"]`)
       : null;
 
-    if (card) card.focus({ preventScroll: true });
+    if (hasOpenedAllDays() && !isPreviousDaysView) {
+      render();
+      updateChrome();
+      const finaleCard = els.grid.querySelector(".card--day25");
+      if (finaleCard) finaleCard.focus({ preventScroll: true });
+    } else if (card) card.focus({ preventScroll: true });
     else if (lastFocused && document.contains(lastFocused)) {
       lastFocused.focus({ preventScroll: true });
     }

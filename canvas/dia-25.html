@@ -1,1041 +1,1468 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a060c">
-  <title>Día 25 · El cierre</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Día 25 · El Cierre</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
+      --bg-inner: #1a060c;
+      --bg-outer: #070204;
       --cream: #f6efe2;
       --gold: #d4af37;
-      --rose: #e8a0b4;
-      --wine: #1a060c;
+      --gold-bright: #ffd54f;
+      --sparkle: #fff2c3;
     }
 
     * {
       box-sizing: border-box;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
       margin: 0;
-      overflow: hidden;
-    }
-
-    body {
-      min-width: 280px;
-      color: var(--cream);
-      background: radial-gradient(ellipse at 50% 43%, #1a060c 0%, #100308 58%, #070204 100%);
-      font-family: "Montserrat", sans-serif;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .scene {
-      position: relative;
-      isolation: isolate;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: clamp(5px, 1.3vh, 12px);
+    html, body {
       width: 100%;
       height: 100%;
       height: 100dvh;
-      min-height: 0;
       overflow: hidden;
-      padding:
-        max(12px, env(safe-area-inset-top))
-        max(14px, env(safe-area-inset-right))
-        max(12px, env(safe-area-inset-bottom))
-        max(14px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 45%, var(--bg-inner) 0%, #110408 48%, var(--bg-outer) 100%);
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    .ambient {
-      position: absolute;
-      z-index: -1;
+    #sceneCanvas {
+      position: fixed;
       inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .ambient-star {
-      position: absolute;
-      width: var(--size);
-      height: var(--size);
-      border-radius: 50%;
-      background: var(--color);
-      box-shadow: 0 0 8px 1px var(--color);
-      opacity: 0;
-      animation: drift var(--duration) ease-in-out var(--delay) infinite alternate;
-    }
-
-    .heading,
-    .heart-stage,
-    .footer {
-      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
       z-index: 1;
     }
 
-    .heading {
-      padding: 2px 2px 0;
-      text-align: center;
-    }
-
-    .eyebrow {
-      margin: 0;
-      color: var(--gold);
-      font-size: clamp(0.57rem, 2vw, 0.68rem);
-      font-weight: 600;
-      letter-spacing: 0.24em;
-    }
-
-    h1 {
-      max-width: 34rem;
-      margin: 7px auto 0;
-      color: var(--cream);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(1rem, 4.1vw, 1.35rem);
-      font-weight: 500;
-      line-height: 1.28;
-      text-wrap: balance;
-    }
-
-    .countdown {
-      display: flex;
-      justify-content: center;
-      gap: clamp(8px, 3vw, 20px);
-      margin: 12px 0 0;
-    }
-
-    .countdown__unit {
-      display: grid;
-      min-width: 42px;
-      gap: 2px;
-      text-align: center;
-    }
-
-    .countdown__value {
-      color: var(--gold);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(1.2rem, 6.6vw, 1.8rem);
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      text-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
-    }
-
-    .countdown__label {
-      color: rgba(246, 239, 226, 0.68);
-      font-size: clamp(0.48rem, 1.7vw, 0.58rem);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .countdown__message {
-      margin: 0;
-      color: var(--gold);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(1.1rem, 5vw, 1.55rem);
-      line-height: 1.3;
-      text-shadow: 0 0 22px rgba(212, 175, 55, 0.24);
-    }
-
-    .countdown__message[hidden],
-    .countdown[hidden] {
-      display: none;
-    }
-
-    .heart-stage {
-      position: relative;
-      display: grid;
-      min-width: 0;
-      min-height: 0;
-      place-items: center;
-    }
-
-    #heart-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      touch-action: none;
-      cursor: grab;
-    }
-
-    #heart-canvas:active {
+    #sceneCanvas:active {
       cursor: grabbing;
     }
 
-    .canvas-controls {
-      position: absolute;
-      z-index: 3;
-      top: 8px;
-      right: 5px;
+    /* Overlay UI */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
     }
 
-    .canvas-controls button {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      place-items: center;
-      padding: 0;
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      border-radius: 50%;
-      color: rgba(246, 239, 226, 0.85);
-      background: rgba(17, 4, 9, 0.62);
-      font: 500 1rem/1 "Montserrat", sans-serif;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .canvas-controls button:hover,
-    .canvas-controls button:focus-visible {
-      border-color: var(--gold);
-      color: #fff2c3;
-      outline: none;
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
-    }
-
-    .canvas-controls button:last-child {
-      font-size: 0.84rem;
-    }
-
-    .footer {
-      display: grid;
-      justify-items: center;
-      gap: 8px;
-      padding-bottom: 1px;
+    /* Top Section */
+    .top-header {
       text-align: center;
+      max-width: 520px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: fadeDown 1.2s ease-out both;
     }
 
-    .closing {
-      margin: 0;
-      color: rgba(246, 239, 226, 0.9);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(0.83rem, 3.2vw, 1rem);
-      letter-spacing: 0.015em;
+    .eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
     }
 
-    .back-link {
-      display: inline-flex;
-      min-height: 34px;
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 3.6vw, 1.32rem);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.28;
+      color: var(--cream);
+      opacity: 0.92;
+      max-width: 340px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .countdown-wrap {
+      margin-top: 4px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 7px 14px;
-      border: 1px solid rgba(212, 175, 55, 0.55);
+      gap: clamp(8px, 3vw, 16px);
+      background: rgba(14, 4, 8, 0.42);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-radius: 999px;
-      color: rgba(246, 239, 226, 0.82);
-      font-size: 0.61rem;
-      letter-spacing: 0.035em;
-      text-decoration: none;
-      transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+      padding: 8px 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(212, 175, 55, 0.06);
     }
 
-    .back-link:hover,
-    .back-link:focus-visible {
-      border-color: var(--gold);
-      background: rgba(212, 175, 55, 0.08);
-      color: var(--cream);
-      outline: none;
+    .time-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 40px;
     }
 
-    .spark {
+    .time-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.25rem, 4.6vw, 1.65rem);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--gold-bright);
+      text-shadow: 0 0 12px rgba(255, 213, 79, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      font-size: 0.56rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 226, 0.72);
+      margin-top: 3px;
+    }
+
+    .time-sep {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: rgba(212, 175, 55, 0.45);
+      margin-top: -10px;
+    }
+
+    .countdown-done {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 4.2vw, 1.55rem);
+      font-weight: 600;
+      color: var(--gold-bright);
+      text-shadow: 0 0 18px rgba(255, 213, 79, 0.6), 0 0 32px rgba(212, 175, 55, 0.35);
+      padding: 4px 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Reset View Floating Button */
+    .reset-btn {
+      pointer-events: auto;
       position: fixed;
-      z-index: 5;
-      left: var(--x);
-      top: var(--y);
-      width: var(--size);
-      height: var(--size);
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 78px));
+      z-index: 3;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: var(--spark-color);
-      box-shadow: 0 0 8px 2px var(--spark-color);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: rgba(18, 5, 10, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .reset-btn.visible {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+
+    .reset-btn:hover, .reset-btn:active {
+      opacity: 1;
+      border-color: var(--gold);
+      background: rgba(34, 10, 18, 0.78);
+    }
+
+    /* Bottom Section */
+    .bottom-footer {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+      animation: fadeUp 1.2s ease-out 0.35s both;
+    }
+
+    .footer-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 3.8vw, 1.38rem);
+      font-weight: 400;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .prev-days-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.62rem;
+      appearance: none;
+      min-height: 42px;
+      padding: 0.72rem 1.15rem;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(54, 12, 25, 0.76), rgba(16, 5, 9, 0.72));
+      color: rgba(246, 239, 226, 0.9);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-decoration: none;
+      transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(212, 175, 55, 0.06);
+    }
+
+    .prev-days-btn svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      color: var(--gold);
+    }
+
+    .prev-days-btn:hover, .prev-days-btn:active {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(76, 17, 34, 0.88), rgba(26, 6, 12, 0.86));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 22px rgba(212, 175, 55, 0.12);
+    }
+
+    .prev-days-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 360px) {
+      .prev-days-btn {
+        padding-inline: 0.8rem;
+        font-size: 0.61rem;
+        letter-spacing: 0.1em;
+      }
+    }
+
+    /* Subtle gesture hint */
+    .hint-pill {
+      position: fixed;
+      left: 50%;
+      bottom: max(100px, calc(env(safe-area-inset-bottom) + 88px));
+      transform: translateX(-50%);
+      z-index: 2;
       pointer-events: none;
-      animation: burst var(--duration) ease-out forwards;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 226, 0.55);
+      background: rgba(12, 3, 6, 0.38);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: opacity 0.8s ease;
+      white-space: nowrap;
     }
 
-    @keyframes drift {
-      0% {
-        opacity: 0.12;
-        transform: translate3d(0, 0, 0) scale(0.7);
-      }
-      50% {
-        opacity: 0.8;
-      }
-      100% {
-        opacity: 0.2;
-        transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(1.2);
-      }
+    .hint-pill.hidden {
+      opacity: 0;
     }
 
-    @keyframes burst {
-      0% {
-        opacity: 0.95;
-        transform: translate(-50%, -50%) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15);
-      }
+    /* Toast / Modal */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -44%) scale(0.96);
+      z-index: 10;
+      width: min(88vw, 340px);
+      background: rgba(20, 6, 11, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 18px;
+      padding: 20px 22px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
-    @media (max-height: 650px) {
-      .scene {
-        gap: 4px;
-        padding-top: max(7px, env(safe-area-inset-top));
-        padding-bottom: max(7px, env(safe-area-inset-bottom));
-      }
-
-      h1 {
-        margin-top: 4px;
-        font-size: clamp(0.92rem, 3.8vw, 1.18rem);
-      }
-
-      .countdown {
-        margin-top: 7px;
-      }
-
-      .footer {
-        gap: 5px;
-      }
-
-      .back-link {
-        min-height: 30px;
-        padding-top: 5px;
-        padding-bottom: 5px;
-      }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+    .toast-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .toast-text {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: rgba(246, 239, 226, 0.86);
+      margin-bottom: 14px;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-bright);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <main class="scene">
-    <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <canvas id="sceneCanvas" aria-label="Corazón 3D interactivo con frases de amor y girasoles luminosos"></canvas>
 
-    <header class="heading">
-      <p class="eyebrow">DÍA 25 · EL CIERRE</p>
-      <h1>El calendario termina aquí, pero la verdadera cuenta atrás acaba en...</h1>
-      <div class="countdown" id="countdown" role="timer" aria-label="Cuenta atrás hasta el 26 de diciembre de 2026 a las 16:00">
-        <span class="countdown__unit"><span class="countdown__value" id="days">00</span><span class="countdown__label">días</span></span>
-        <span class="countdown__unit"><span class="countdown__value" id="hours">00</span><span class="countdown__label">horas</span></span>
-        <span class="countdown__unit"><span class="countdown__value" id="minutes">00</span><span class="countdown__label">minutos</span></span>
-        <span class="countdown__unit"><span class="countdown__value" id="seconds">00</span><span class="countdown__label">segundos</span></span>
+  <div class="ui-layer">
+    <header class="top-header">
+      <div class="eyebrow">DÍA 25 · EL CIERRE</div>
+      <p class="subtitle">El calendario termina aquí, pero la verdadera cuenta atrás acaba en...</p>
+      <div class="countdown-wrap" id="countdownBox" aria-live="polite">
+        <div class="time-unit">
+          <span class="time-value" id="cdDays">00</span>
+          <span class="time-label">Días</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-value" id="cdHours">00</span>
+          <span class="time-label">Horas</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-value" id="cdMinutes">00</span>
+          <span class="time-label">Minutos</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-value" id="cdSeconds">00</span>
+          <span class="time-label">Segundos</span>
+        </div>
       </div>
-      <p class="countdown__message" id="countdown-message" role="status" hidden>¡Llegó el momento! Por fin juntos.</p>
     </header>
 
-    <section class="heart-stage" aria-label="Corazón volumétrico de palabras y ramo de girasoles">
-      <canvas id="heart-canvas" aria-label="Corazón volumétrico de palabras rodeado de girasoles luminosos"></canvas>
-      <div class="canvas-controls" role="group" aria-label="Controles de zoom">
-        <button id="zoom-in" type="button" aria-label="Acercar" title="Acercar">+</button>
-        <button id="zoom-out" type="button" aria-label="Alejar" title="Alejar">−</button>
-        <button id="zoom-reset" type="button" aria-label="Restablecer vista" title="Restablecer vista">↺</button>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <p class="closing">Feliz Navidad. Nos vemos muy pronto.</p>
-      <a class="back-link" id="back-link" href="../index.html">Ver los 24 días anteriores</a>
+    <footer class="bottom-footer">
+      <p class="footer-message">Feliz Navidad. Nos vemos muy pronto.</p>
+      <a class="prev-days-btn" href="../index.html?anteriores=1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="m11 18-6-6 6-6"></path>
+        </svg>
+        <span>Ver los 24 días anteriores</span>
+      </a>
     </footer>
-  </main>
+  </div>
+
+  <div class="hint-pill" id="hintPill">Arrastra para girar · Pellizca para acercar</div>
+
+  <button class="reset-btn" id="resetBtn" type="button" aria-label="Centrar vista" title="Centrar vista">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+  </button>
 
   <script>
     (() => {
-      const phrases = [
+      // ============================================================
+      // 1. DOM REFERENCES & CANVAS SETUP
+      // ============================================================
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      const countdownBox = document.getElementById('countdownBox');
+      const cdDays = document.getElementById('cdDays');
+      const cdHours = document.getElementById('cdHours');
+      const cdMinutes = document.getElementById('cdMinutes');
+      const cdSeconds = document.getElementById('cdSeconds');
+      const resetBtn = document.getElementById('resetBtn');
+      const hintPill = document.getElementById('hintPill');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // ============================================================
+      // 2. REAL-TIME COUNTDOWN (26 Dec 2026, 16:00:00 local time)
+      // ============================================================
+      const TARGET_DATE = new Date(2026, 11, 26, 16, 0, 0).getTime();
+      let countdownInterval = null;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = TARGET_DATE - now;
+
+        if (diff <= 0) {
+          countdownBox.innerHTML = '<div class="countdown-done">¡Llegó el momento! Por fin juntos.</div>';
+          if (countdownInterval !== null) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+          }
+          return;
+        }
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        if (cdDays) cdDays.textContent = pad2(days);
+        if (cdHours) cdHours.textContent = pad2(hours);
+        if (cdMinutes) cdMinutes.textContent = pad2(minutes);
+        if (cdSeconds) cdSeconds.textContent = pad2(seconds);
+      }
+
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+
+      // ============================================================
+      // 4. PHRASES, COLORS & BOTANICAL DATA
+      // ============================================================
+      const OTHER_PHRASES = [
         "I love you", "Je t'aime", "Ich liebe dich", "Ti amo", "Eu te amo",
         "사랑해", "愛してる", "我爱你", "Я тебя люблю", "Seni seviyorum",
         "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Szeretlek",
         "Σ' αγαπώ", "Anh yêu em", "Rakastan sinua", "Te iubesc",
         "Nakupenda", "Eg elska þig"
       ];
-      const featuredPhrases = [
+
+      const SPANISH_HIGHLIGHTS = [
         "Te quiero", "Loca", "Un mes", "Me encantas", "Mi vida",
         "Qué suerte", "Contigo", "Mi favorita", "Siempre tú"
       ];
-      const colors = ["#fff5f5", "#ffdce8", "#f7a8cb", "#ec73ad", "#d94b94", "#ffc5dc"];
-      const heartParticles = [];
-      const heartBoundary = [];
-      const flowers = [];
-      const canvas = document.getElementById("heart-canvas");
-      const context = canvas.getContext("2d");
-      const stage = canvas.parentElement;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let width = 0;
-      let height = 0;
-      let pixelRatio = 1;
-      let lastTouchTime = 0;
-      let countdownInterval;
-      let heartScale = 1;
-      let camera = { zoom: 1, x: 0, y: 0 };
-      let manualRotation = 0;
-      let drag = null;
-      let pinch = null;
-      let suppressClickUntil = 0;
-      const activePointers = new Map();
 
-      // Cambia este destino si quieres enlazar otra página principal.
-      document.getElementById("back-link").href = "../index.html";
+      const OTHER_COLORS = [
+        "#ffd6e7", "#ff9ec4", "#f8bbd0", "#f48fb1", "#fce4ec",
+        "#ffb3d1", "#ffffff", "#e6b8cf", "#ff85b3"
+      ];
 
-      function setupAmbient() {
-        const ambient = document.getElementById("ambient");
-        for (let index = 0; index < 42; index += 1) {
-          const star = document.createElement("i");
-          star.className = "ambient-star";
-          star.style.left = `${Math.random() * 100}%`;
-          star.style.top = `${Math.random() * 100}%`;
-          star.style.setProperty("--size", `${1 + Math.random() * 2}px`);
-          star.style.setProperty("--color", Math.random() > 0.52 ? "#d4af37" : "#e8a0b4");
-          star.style.setProperty("--duration", `${3.5 + Math.random() * 5}s`);
-          star.style.setProperty("--delay", `${-Math.random() * 8}s`);
-          star.style.setProperty("--drift-x", `${-12 + Math.random() * 24}px`);
-          star.style.setProperty("--drift-y", `${-16 + Math.random() * 32}px`);
-          ambient.appendChild(star);
+      const GOLD_HIGHLIGHT = "#ffd54f";
+
+      // Sunflowers positioned outward around the lower sides and bottom of the heart
+      const SUNFLOWER_CONFIG = [
+        { x: -1.34, y: -0.42, z: -0.18, size: 0.31, petals: 24, tilt: -0.32, phase: 0.4 },
+        { x:  1.34, y: -0.38, z: -0.15, size: 0.32, petals: 24, tilt:  0.28, phase: 1.7 },
+        { x: -1.16, y: -0.98, z:  0.12, size: 0.35, petals: 26, tilt: -0.20, phase: 2.5 },
+        { x:  1.16, y: -0.95, z:  0.10, size: 0.35, petals: 26, tilt:  0.22, phase: 3.8 },
+        { x: -0.50, y: -1.34, z:  0.22, size: 0.31, petals: 22, tilt: -0.10, phase: 4.9 },
+        { x:  0.50, y: -1.32, z:  0.18, size: 0.30, petals: 22, tilt:  0.12, phase: 5.6 }
+      ];
+
+      // Golden-angle Fibonacci phyllotaxis seed points for realistic sunflower discs
+      const GOLDEN_ANGLE = 137.508 * (Math.PI / 180);
+      const SEED_COUNT = 210;
+      const SEED_POINTS = Array.from({ length: SEED_COUNT }, (_, i) => {
+        const rNorm = Math.sqrt((i + 0.5) / SEED_COUNT);
+        const theta = i * GOLDEN_ANGLE;
+        return {
+          x: Math.cos(theta) * rNorm,
+          y: Math.sin(theta) * rNorm,
+          rNorm,
+          size: 0.042 + 0.022 * rNorm,
+          pollen: rNorm > 0.78 && (i % 7 === 0)
+        };
+      });
+
+      function drawBotanicalLeaf(lx, ly, len, wid, angle, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(lx, ly);
+        ctx.rotate(angle);
+
+        const grad = ctx.createLinearGradient(0, -wid * 0.5, len, wid * 0.5);
+        grad.addColorStop(0, '#132a12');
+        grad.addColorStop(0.45, '#254e22');
+        grad.addColorStop(0.85, '#3b6e32');
+        grad.addColorStop(1, '#4c803b');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(len * 0.25, -wid * 0.9, len * 0.72, -wid * 0.65, len, 0);
+        ctx.bezierCurveTo(len * 0.72, wid * 0.65, len * 0.25, wid * 0.9, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Midrib vein
+        ctx.strokeStyle = 'rgba(130, 180, 95, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.94, 0);
+        ctx.stroke();
+
+        // Subtle side veins
+        ctx.strokeStyle = 'rgba(130, 180, 95, 0.18)';
+        ctx.lineWidth = 0.7;
+        for (let t = 0.22; t <= 0.78; t += 0.18) {
+          const bx = len * t;
+          ctx.beginPath();
+          ctx.moveTo(bx, 0);
+          ctx.lineTo(bx + len * 0.11, -wid * 0.38 * (1 - t * 0.4));
+          ctx.moveTo(bx, 0);
+          ctx.lineTo(bx + len * 0.11, wid * 0.38 * (1 - t * 0.4));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 5. MATHEMATICAL 3D HEART SAMPLING (Exact Reference Row Layout)
+      // ============================================================
+      const FLIGHT = 0.55;
+      const INTRO_DURATION = 2.2; // seconds
+
+      function generateHeartOutline(samples = 360) {
+        const pts = [];
+        let maxAbsX = 0;
+        let minY = Infinity;
+        let maxY = -Infinity;
+
+        for (let i = 0; i < samples; i++) {
+          const t = (i / samples) * Math.PI * 2;
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          if (Math.abs(x) > maxAbsX) maxAbsX = Math.abs(x);
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          pts.push({ x, y });
+        }
+
+        const scale = 1.0 / maxAbsX;
+        const midY = 0.5 * (maxY + minY);
+        return pts.map(p => ({
+          x: p.x * scale,
+          y: (p.y - midY) * scale
+        }));
+      }
+
+      const heartOutline = generateHeartOutline(360);
+
+      function edgeDistance(x, y) {
+        let minD2 = Infinity;
+        for (let i = 0; i < heartOutline.length; i++) {
+          const dx = x - heartOutline[i].x;
+          const dy = y - heartOutline[i].y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minD2) minD2 = d2;
+        }
+        return Math.sqrt(minD2);
+      }
+
+      const THICKNESS = 0.22;
+      function heartDepth(x, y) {
+        const ratio = Math.min(1.0, Math.max(0.0, edgeDistance(x, y) / 0.55));
+        return THICKNESS * Math.sqrt(ratio);
+      }
+
+      function easeOutCubic(u) {
+        const c = Math.min(1.0, Math.max(0.0, u));
+        return 1.0 - Math.pow(1.0 - c, 3);
+      }
+
+      // Check whether a point (rx, ry) is strictly inside the heart equation
+      function isInsideHeart(rx, ry) {
+        const nx = rx * 1.12;
+        const ny = ry * 1.12 + 0.08;
+        const eq = Math.pow(nx * nx + ny * ny - 1, 3) - (nx * nx) * (ny * ny * ny);
+        return eq <= 0;
+      }
+
+      // Measure text widths using an offscreen context to pack phrases cleanly side-by-side
+      const measureCtx = document.createElement('canvas').getContext('2d');
+
+      function getPhraseWidthNorm(text, rowHeightNorm, isHighlight) {
+        const weight = isHighlight ? '700' : '400';
+        measureCtx.font = `${weight} 100px "Montserrat", sans-serif`;
+        const w = measureCtx.measureText(text).width / 100;
+        return w * rowHeightNorm * 0.92;
+      }
+
+      const particles = [];
+
+      function buildParticles() {
+        particles.length = 0;
+        const NUM_ROWS = 29;
+        const yTop = 0.93;
+        const yBottom = -0.96;
+        const rowStep = (yTop - yBottom) / (NUM_ROWS - 1);
+        const rowHeightNorm = rowStep * 1.05;
+        let idx = 0;
+
+        // Build crisp horizontal text spans for each row inside the heart
+        for (let r = 0; r < NUM_ROWS; r++) {
+          const ry = yTop - r * rowStep;
+          const xSamples = 220;
+          const spans = [];
+          let inSpan = false;
+          let spanStart = 0;
+
+          for (let s = 0; s <= xSamples; s++) {
+            const rx = -1.02 + (s / xSamples) * 2.04;
+            const inside = s < xSamples && isInsideHeart(rx, ry);
+            if (inside && !inSpan) {
+              spanStart = rx;
+              inSpan = true;
+            } else if (!inside && inSpan) {
+              if (rx - spanStart > 0.08) {
+                spans.push([spanStart, rx]);
+              }
+              inSpan = false;
+            }
+          }
+
+          // Pack phrases tightly end-to-end inside each horizontal span (matches reference image)
+          for (const [xL, xR] of spans) {
+            let cursorX = xL;
+            let rowPhase = 0;
+            while (cursorX < xR - 0.04) {
+              const isHighlight = (idx % 9 === 0);
+              const text = isHighlight
+                ? SPANISH_HIGHLIGHTS[Math.floor(idx / 9) % SPANISH_HIGHLIGHTS.length]
+                : OTHER_PHRASES[idx % OTHER_PHRASES.length];
+
+              const estW = getPhraseWidthNorm(text, rowHeightNorm, isHighlight);
+              // Keep the phrase strictly inside the horizontal span
+              if (cursorX + estW * 0.55 > xR) break;
+              const px = cursorX + estW * 0.5;
+
+              if (px >= xL && px <= xR) {
+                const isEdge = (cursorX - xL < estW * 0.8) || (xR - (cursorX + estW) < estW * 0.8);
+                // Keep Z depth subtle and smooth so the heart silhouette never distorts
+                const zFront = heartDepth(px, ry) * (isEdge ? 0.15 : 0.72);
+                const rEnd = Math.hypot(px, zFront);
+                const aEnd = Math.atan2(zFront, px);
+                const rInit = 1.5 + Math.random() * 1.5;
+                const yInit = (Math.random() * 2 - 1) * 1.6;
+                const aInit = Math.random() * Math.PI * 2;
+
+                particles.push({
+                  anchor: { x: px, y: ry, z: zFront },
+                  scatter: { r: rInit, y: yInit, a: aInit },
+                  cylinder: { r: rEnd, y: ry, a: aEnd },
+                  start: Math.random() * 0.42,
+                  text,
+                  color: isHighlight ? GOLD_HIGHLIGHT : OTHER_COLORS[idx % OTHER_COLORS.length],
+                  isHighlight,
+                  isEdge,
+                  sizeJitter: 1.0,
+                  twinklePhase: Math.random() * Math.PI * 2
+                });
+                idx++;
+              }
+              cursorX += estW + rowHeightNorm * 0.18;
+              rowPhase++;
+            }
+          }
         }
       }
 
-      function resizeCanvas() {
-        const bounds = stage.getBoundingClientRect();
-        width = bounds.width;
-        height = bounds.height;
-        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * pixelRatio);
-        canvas.height = Math.round(height * pixelRatio);
-        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        heartScale = Math.min(width * 0.43, height * 0.31);
-        clampCamera();
+      // Esperar a que Montserrat (pesos 400 y 700) esté lista para medir y espaciar con exactitud
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          buildParticles();
+        });
+      } else {
+        buildParticles();
       }
 
-      function heartContains(x, y) {
-        const nx = x * 1.15;
-        const ny = y * 1.15 + 0.1;
-        const sum = nx * nx + ny * ny - 1;
-        return sum * sum * sum - nx * nx * ny * ny * ny <= 0;
-      }
+      // ============================================================
+      // 6. BACKGROUND STARS, 4-POINT SPARKLES & FLOATING PETALS
+      // ============================================================
+      const stars = Array.from({ length: 90 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.5 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.5 + Math.random() * 1.4,
+        warm: Math.random() > 0.55
+      }));
 
-      function createHeartParticles() {
-        const thickness = 0.42;
-        let featuredIndex = 0;
-        let languageIndex = 0;
+      // 4-point diamond star glints matching the reference images
+      const glints = Array.from({ length: 28 }, () => ({
+        x: (Math.random() - 0.5) * 2.15,
+        y: (Math.random() - 0.5) * 2.05,
+        size: 5 + Math.random() * 9,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.2 + Math.random() * 1.8,
+        warm: Math.random() > 0.45
+      }));
 
-        for (let index = 0; index < 480; index += 1) {
-          let x;
-          let y;
-          let value;
-          let attempts = 0;
-          do {
-            x = Math.random() * 2 - 1;
-            y = Math.random() * 2 - 1;
-            const nx = x * 1.15;
-            const ny = y * 1.15 + 0.1;
-            const sum = nx * nx + ny * ny - 1;
-            value = sum * sum * sum - nx * nx * ny * ny * ny;
-            attempts += 1;
-          } while (value > 0 && attempts < 500);
+      // Floating golden petals drifting softly around the sunflowers
+      const floatingPetals = Array.from({ length: 6 }, () => ({
+        x: (Math.random() - 0.5) * 2.4,
+        y: -0.9 + Math.random() * 1.9,
+        vy: 0.015 + Math.random() * 0.025,
+        vx: (Math.random() - 0.5) * 0.018,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.7,
+        size: 9 + Math.random() * 8,
+        phase: Math.random() * Math.PI * 2
+      }));
 
-          const depthLimit = thickness * Math.sqrt(Math.max(0, Math.min(1, -value)));
-          const featured = index % 20 < 3;
-          const z = featured
-            ? depthLimit * (0.2 + Math.sqrt(Math.random()) * 0.8)
-            : (Math.random() * 2 - 1) * depthLimit;
-          const centerWeight = Math.max(0, 1 - Math.hypot(x, y + 0.05));
-          const phrase = featured
-            ? featuredPhrases[featuredIndex++ % featuredPhrases.length]
-            : phrases[languageIndex++ % phrases.length];
+      const touchSparks = [];
 
-          heartParticles.push({
+      function createTouchSparks(x, y) {
+        const startTime = performance.now();
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+          touchSparks.push({
             x,
             y,
-            z,
-            phrase,
-            featured,
-            centerWeight,
-            color: featured ? "#ffd54f" : colors[Math.floor(Math.random() * colors.length)],
-            size: featured ? 7.2 + centerWeight * 0.6 : 5.6 + centerWeight * 0.8
+            angle,
+            distance: 24 + Math.random() * 52,
+            duration: 420 + Math.random() * 300,
+            size: 1.4 + Math.random() * 2.2,
+            color: Math.random() > 0.46 ? '#ffd54f' : '#f48fb1',
+            isStar: i % 3 === 0,
+            startTime
           });
         }
+        if (touchSparks.length > 192) touchSparks.splice(0, touchSparks.length - 192);
       }
 
-      function createHeartBoundary() {
-        const leftEdge = [];
-        const rightEdge = [];
-        for (let y = 1; y >= -1; y -= 0.008) {
-          let left = Infinity;
-          let right = -Infinity;
-          for (let x = -1; x <= 1; x += 0.004) {
-            if (heartContains(x, y)) {
-              left = Math.min(left, x);
-              right = Math.max(right, x);
-            }
+      function drawTouchSparks(now) {
+        for (let i = touchSparks.length - 1; i >= 0; i--) {
+          const spark = touchSparks[i];
+          const progress = (now - spark.startTime) / spark.duration;
+          if (progress >= 1) {
+            touchSparks.splice(i, 1);
+            continue;
           }
-          if (Number.isFinite(left) && right - left > 0.01) {
-            leftEdge.push({ x: left, y });
-            rightEdge.push({ x: right, y });
+
+          const eased = 1 - (1 - progress) * (1 - progress);
+          const distance = spark.distance * eased;
+          const x = spark.x + Math.cos(spark.angle) * distance;
+          const y = spark.y + Math.sin(spark.angle) * distance + 18 * progress * progress;
+          ctx.globalAlpha = (1 - progress) * 0.9;
+          ctx.fillStyle = spark.color;
+          ctx.beginPath();
+
+          if (spark.isStar) {
+            const radius = spark.size * (1 - progress * 0.35);
+            ctx.moveTo(x, y - radius);
+            ctx.lineTo(x + radius * 0.28, y - radius * 0.28);
+            ctx.lineTo(x + radius, y);
+            ctx.lineTo(x + radius * 0.28, y + radius * 0.28);
+            ctx.lineTo(x, y + radius);
+            ctx.lineTo(x - radius * 0.28, y + radius * 0.28);
+            ctx.lineTo(x - radius, y);
+            ctx.lineTo(x - radius * 0.28, y - radius * 0.28);
+            ctx.closePath();
+          } else {
+            ctx.arc(x, y, spark.size * (1 - progress * 0.45), 0, Math.PI * 2);
           }
+
+          ctx.fill();
         }
-        heartBoundary.push(...leftEdge, ...rightEdge.reverse());
+        ctx.globalAlpha = 1;
       }
 
-      function createSunflowers() {
-        const bouquet = [
-          [-0.82, 0.55, 0.16], [-0.67, 0.94, 0.21], [-0.41, 1.12, 0.16],
-          [0.25, 1.1, 0.21], [0.69, 0.84, 0.18], [0.81, 0.52, 0.18]
+      let lastSparkPointerAt = -Infinity;
+      window.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        lastSparkPointerAt = performance.now();
+        createTouchSparks(event.clientX, event.clientY);
+      });
+      window.addEventListener('click', (event) => {
+        if (performance.now() - lastSparkPointerAt < 700) return;
+        createTouchSparks(event.clientX, event.clientY);
+      });
+
+      function drawFourPointStar(x, y, radius, alpha, isWarm) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.15);
+        if (isWarm) {
+          glow.addColorStop(0, 'rgba(255, 250, 225, 0.95)');
+          glow.addColorStop(0.35, 'rgba(255, 232, 165, 0.45)');
+          glow.addColorStop(1, 'rgba(255, 213, 79, 0)');
+        } else {
+          glow.addColorStop(0, 'rgba(255, 240, 248, 0.95)');
+          glow.addColorStop(0.35, 'rgba(255, 190, 220, 0.45)');
+          glow.addColorStop(1, 'rgba(255, 150, 200, 0)');
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        const inner = radius * 0.14;
+        ctx.fillStyle = isWarm ? '#fff9e6' : '#fff5fa';
+        ctx.beginPath();
+        ctx.moveTo(0, -radius);
+        ctx.quadraticCurveTo(inner, -inner, radius, 0);
+        ctx.quadraticCurveTo(inner, inner, 0, radius);
+        ctx.quadraticCurveTo(-inner, inner, -radius, 0);
+        ctx.quadraticCurveTo(-inner, -inner, 0, -radius);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Delicate white baby's breath (paniculata) sprigs behind outer sunflowers
+      function drawBabysBreath(ox, oy, len, angle, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(ox, oy);
+        ctx.rotate(angle);
+
+        ctx.strokeStyle = 'rgba(72, 110, 62, 0.72)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(len * 0.45, -len * 0.08, len, 0);
+        ctx.stroke();
+
+        const sprigs = [
+          { t: 0.42, dy: -len * 0.16, r: 3.4 },
+          { t: 0.56, dy:  len * 0.14, r: 3.2 },
+          { t: 0.70, dy: -len * 0.13, r: 3.0 },
+          { t: 0.84, dy:  len * 0.10, r: 2.8 },
+          { t: 0.96, dy: -len * 0.04, r: 2.6 }
         ];
-        bouquet.forEach(([x, y, size], index) => {
-          flowers.push({ x, y, size, phase: index * 1.13 });
-        });
+        for (const s of sprigs) {
+          const sx = len * s.t;
+          ctx.beginPath();
+          ctx.moveTo(sx - len * 0.08, 0);
+          ctx.lineTo(sx, s.dy);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255, 250, 240, 0.92)';
+          ctx.beginPath();
+          ctx.arc(sx, s.dy, s.r, 0, Math.PI * 2);
+          ctx.arc(sx + 3.2, s.dy + 2.2, s.r * 0.78, 0, Math.PI * 2);
+          ctx.arc(sx - 2.6, s.dy + 2.6, s.r * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
-      function pointOnCurve(points, t) {
-        const inverse = 1 - t;
-        return {
-          x: inverse ** 3 * points[0].x + 3 * inverse ** 2 * t * points[1].x + 3 * inverse * t ** 2 * points[2].x + t ** 3 * points[3].x,
-          y: inverse ** 3 * points[0].y + 3 * inverse ** 2 * t * points[1].y + 3 * inverse * t ** 2 * points[2].y + t ** 3 * points[3].y
-        };
+      function drawStemAndLeaves(sf, sx, sy, radius, sway, alpha) {
+        const stemBottomX = sx * 0.35 + width * 0.65 * 0.5;
+        const stemBottomY = height + 40;
+        const ctrlX = (sx + stemBottomX) * 0.5 + sway * 16;
+        const ctrlY = (sy + stemBottomY) * 0.52;
+
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.9;
+        const sGrad = ctx.createLinearGradient(sx, sy, stemBottomX, stemBottomY);
+        sGrad.addColorStop(0, '#2a4f26');
+        sGrad.addColorStop(0.5, '#1d3b1b');
+        sGrad.addColorStop(1, '#102210');
+
+        ctx.strokeStyle = sGrad;
+        ctx.lineWidth = Math.max(3, radius * 0.12);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, stemBottomX, stemBottomY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Two realistic leaves framing each stem
+        const lx1 = (sx + ctrlX) * 0.54;
+        const ly1 = (sy + ctrlY) * 0.52;
+        const baseAngle = sf.tilt * 1.2 + (sf.x < 0 ? -1.05 : 1.05) + sway * 0.09;
+        drawBotanicalLeaf(lx1, ly1, radius * 0.95, radius * 0.36, baseAngle, alpha * 0.92);
+
+        const lx2 = (sx + ctrlX) * 0.46;
+        const ly2 = (sy + ctrlY) * 0.48 + radius * 0.22;
+        drawBotanicalLeaf(lx2, ly2, radius * 0.72, radius * 0.28, baseAngle + (sf.x < 0 ? 0.65 : -0.65), alpha * 0.8);
       }
 
-      function drawLeaf(x, y, angle, length, width) {
-        context.save();
-        context.translate(x, y);
-        context.rotate(angle);
-        const fill = context.createLinearGradient(0, 0, length, 0);
-        fill.addColorStop(0, "#29472c");
-        fill.addColorStop(0.55, "#739b4c");
-        fill.addColorStop(1, "#3b682f");
-        context.beginPath();
-        context.moveTo(0, 0);
-        context.quadraticCurveTo(length * 0.32, -width * 0.78, length, 0);
-        context.quadraticCurveTo(length * 0.34, width * 0.68, 0, 0);
-        context.fillStyle = fill;
-        context.shadowColor = "rgba(120, 169, 85, 0.48)";
-        context.shadowBlur = 5;
-        context.fill();
-        context.shadowBlur = 0;
-        context.strokeStyle = "rgba(190, 216, 130, 0.5)";
-        context.lineWidth = 0.75;
-        context.beginPath();
-        context.moveTo(1, 0);
-        context.quadraticCurveTo(length * 0.4, 0, length * 0.88, 0);
-        context.stroke();
-        context.restore();
-      }
+      function drawSunflower(sf, sx, sy, radius, sway, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy);
+        ctx.rotate(sf.tilt + sway * 0.06);
 
-      function drawStems(time, scale, centerX, centerY) {
-        flowers.forEach((flower, index) => {
-          const sway = reduceMotion ? 0 : Math.sin(time / 1850 + flower.phase) * 0.018;
-          const start = {
-            x: centerX + (flower.x + sway) * scale,
-            y: centerY + flower.y * scale + flower.size * scale * 0.24
-          };
-          const end = {
-            x: centerX + flower.x * scale * 0.12 + (index - 2.5) * scale * 0.018,
-            y: height * 0.97
-          };
-          const points = [
-            start,
-            { x: start.x + (end.x - start.x) * 0.2 + flower.x * scale * 0.08, y: start.y + (end.y - start.y) * 0.31 },
-            { x: start.x + (end.x - start.x) * 0.82 - flower.x * scale * 0.06, y: start.y + (end.y - start.y) * 0.76 },
-            end
-          ];
-          const stem = context.createLinearGradient(start.x, start.y, end.x, end.y);
-          stem.addColorStop(0, "#a4b35b");
-          stem.addColorStop(0.35, "#557d3a");
-          stem.addColorStop(1, "#294a2c");
-          context.beginPath();
-          context.moveTo(start.x, start.y);
-          context.bezierCurveTo(points[1].x, points[1].y, points[2].x, points[2].y, end.x, end.y);
-          context.strokeStyle = stem;
-          context.lineWidth = Math.max(1.5, scale * 0.016);
-          context.lineCap = "round";
-          context.shadowColor = "rgba(113, 155, 73, 0.34)";
-          context.shadowBlur = 5;
-          context.stroke();
-          context.shadowBlur = 0;
+        // Soft warm ambient golden halo behind flower
+        const halo = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius * 1.6);
+        halo.addColorStop(0, 'rgba(255, 242, 195, 0.30)');
+        halo.addColorStop(0.45, 'rgba(255, 213, 79, 0.14)');
+        halo.addColorStop(1, 'rgba(245, 124, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.6, 0, Math.PI * 2);
+        ctx.fill();
 
-          [0.35, 0.56, 0.73].forEach((t, leafIndex) => {
-            const point = pointOnCurve(points, t);
-            const next = pointOnCurve(points, t + 0.01);
-            const tangent = Math.atan2(next.y - point.y, next.x - point.x);
-            const side = (leafIndex + index) % 2 ? -1 : 1;
-            drawLeaf(
-              point.x,
-              point.y,
-              tangent + side * 0.68,
-              scale * (0.14 + (leafIndex % 2) * 0.025),
-              scale * 0.048
+        const centerR = radius * 0.37;
+
+        const drawPetalRing = (count, angleOffset, lenScale, widScale, layerIdx) => {
+          for (let i = 0; i < count; i++) {
+            const ang = angleOffset + (i / count) * Math.PI * 2;
+            // Subtle organic curl variation per petal
+            const curve = Math.sin(i * 2.7 + sf.phase) * 0.06;
+            const lenVar = 0.93 + 0.13 * Math.sin(i * 1.9 + sf.phase * 1.7);
+
+            ctx.save();
+            ctx.rotate(ang);
+
+            const pStart = centerR * 0.78;
+            const pLen = radius * lenScale * lenVar;
+            const pWid = radius * widScale;
+            const tipY = pLen * curve;
+
+            const grad = ctx.createLinearGradient(pStart, 0, pLen, 0);
+            if (layerIdx === 0) {
+              // Deep back layer for rich volume
+              grad.addColorStop(0, '#8e2d00');
+              grad.addColorStop(0.35, '#c85a00');
+              grad.addColorStop(0.78, '#e69500');
+              grad.addColorStop(1, '#f5c430');
+            } else if (layerIdx === 1) {
+              // Mid warm amber-gold layer
+              grad.addColorStop(0, '#b84200');
+              grad.addColorStop(0.28, '#e66c00');
+              grad.addColorStop(0.68, '#ffae00');
+              grad.addColorStop(1, '#ffde42');
+            } else {
+              // Luminous front layer
+              grad.addColorStop(0, '#c84b00');
+              grad.addColorStop(0.24, '#f07c00');
+              grad.addColorStop(0.62, '#ffc107');
+              grad.addColorStop(1, '#fff078');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(pStart, -pWid * 0.22);
+            ctx.bezierCurveTo(
+              pStart + (pLen - pStart) * 0.28, -pWid * 1.08,
+              pStart + (pLen - pStart) * 0.74, -pWid * 0.76 + tipY * 0.5,
+              pLen * 0.96, tipY - pWid * 0.14
             );
-          });
-        });
-      }
+            // Natural notched / pointed sunflower petal tip
+            ctx.lineTo(pLen, tipY);
+            ctx.lineTo(pLen * 0.96, tipY + pWid * 0.14);
+            ctx.bezierCurveTo(
+              pStart + (pLen - pStart) * 0.74, pWid * 0.76 + tipY * 0.5,
+              pStart + (pLen - pStart) * 0.28, pWid * 1.08,
+              pStart, pWid * 0.22
+            );
+            ctx.closePath();
+            ctx.fill();
 
-      function drawPetalLayer(radius, count, base, length, width, offset, colors) {
-        const gradient = context.createLinearGradient(0, -base - length, 0, -base);
-        gradient.addColorStop(0, colors[0]);
-        gradient.addColorStop(0.48, colors[1]);
-        gradient.addColorStop(1, colors[2]);
-        context.fillStyle = gradient;
-        context.shadowColor = "rgba(255, 184, 45, 0.48)";
-        context.shadowBlur = 6;
-        for (let index = 0; index < count; index += 1) {
-          context.save();
-          context.rotate(offset + index * Math.PI * 2 / count);
-          context.beginPath();
-          context.moveTo(-width * 0.12, -base);
-          context.quadraticCurveTo(-width * 0.72, -base - length * 0.48, -width * 0.12, -base - length * 0.9);
-          context.quadraticCurveTo(0, -base - length, width * 0.12, -base - length * 0.9);
-          context.quadraticCurveTo(width * 0.72, -base - length * 0.48, width * 0.12, -base);
-          context.closePath();
-          context.fill();
-          context.strokeStyle = "rgba(255, 238, 154, 0.42)";
-          context.lineWidth = 0.65;
-          context.stroke();
-          context.restore();
-        }
-        context.shadowBlur = 0;
-      }
-
-      function drawSunflower(flower, index, time, scale, centerX, centerY) {
-        const sway = reduceMotion ? 0 : Math.sin(time / 1800 + flower.phase) * 0.035;
-        const x = centerX + (flower.x + sway) * scale;
-        const y = centerY + flower.y * scale;
-        const radius = flower.size * scale;
-        context.save();
-        context.translate(x, y);
-        context.rotate(sway * 0.4);
-        drawPetalLayer(
-          radius, 22, radius * 0.18, radius * 0.98, radius * 0.22, 0,
-          ["#ffcf4d", "#f7a91f", "#c96b16"]
-        );
-        drawPetalLayer(
-          radius, 18, radius * 0.13, radius * 0.77, radius * 0.18, Math.PI / 18,
-          ["#fff0a1", "#ffd34e", "#e89a1b"]
-        );
-
-        const center = context.createRadialGradient(-radius * 0.1, -radius * 0.12, radius * 0.02, 0, 0, radius * 0.4);
-        center.addColorStop(0, "#8a4d24");
-        center.addColorStop(0.55, "#48271c");
-        center.addColorStop(1, "#25140f");
-        context.beginPath();
-        context.arc(0, 0, radius * 0.36, 0, Math.PI * 2);
-        context.fillStyle = center;
-        context.shadowColor = "rgba(245, 172, 48, 0.52)";
-        context.shadowBlur = 9;
-        context.fill();
-        context.shadowBlur = 0;
-
-        for (let dot = 0; dot < 92; dot += 1) {
-          const angle = dot * 2.399963;
-          const distance = radius * 0.33 * Math.sqrt((dot + 0.5) / 92);
-          const dotRadius = 0.55 + (dot % 4) * 0.16;
-          context.beginPath();
-          context.arc(Math.cos(angle) * distance, Math.sin(angle) * distance, dotRadius, 0, Math.PI * 2);
-          context.fillStyle = dot % 5 === 0 ? "#d59b42" : dot % 2 ? "#382019" : "#6f3b20";
-          context.fill();
-        }
-
-        if (!reduceMotion && Math.sin(time / 320 + index * 1.8) > 0.9) {
-          drawFourPointStar(radius * 0.9, -radius * 0.65, 4.5, 0.9, "#fff0a1");
-        }
-        context.restore();
-      }
-
-      function drawFourPointStar(x, y, radius, alpha, color) {
-        context.save();
-        context.translate(x, y);
-        context.rotate(Math.PI / 4);
-        context.globalAlpha = alpha;
-        context.fillStyle = color;
-        context.shadowColor = color;
-        context.shadowBlur = radius * 2;
-        context.beginPath();
-        context.moveTo(0, -radius);
-        context.lineTo(radius * 0.22, -radius * 0.22);
-        context.lineTo(radius, 0);
-        context.lineTo(radius * 0.22, radius * 0.22);
-        context.lineTo(0, radius);
-        context.lineTo(-radius * 0.22, radius * 0.22);
-        context.lineTo(-radius, 0);
-        context.lineTo(-radius * 0.22, -radius * 0.22);
-        context.closePath();
-        context.fill();
-        context.restore();
-      }
-
-      function traceHeart(centerX, centerY, scale, rotation, pulse) {
-        const cosine = Math.cos(rotation);
-        const sine = Math.sin(rotation);
-        context.beginPath();
-        heartBoundary.forEach((point, index) => {
-          const xRot = point.x * cosine;
-          const zRot = -point.x * sine;
-          const perspective = 2.4 / (2.4 - zRot);
-          const px = centerX + xRot * scale * pulse * perspective;
-          const py = centerY - point.y * scale * pulse * perspective;
-          if (index === 0) context.moveTo(px, py);
-          else context.lineTo(px, py);
-        });
-        context.closePath();
-      }
-
-      function selectReadableWords(scale, pulse, centerY) {
-        const selected = [];
-        const cells = new Map();
-        const cellSize = 18;
-        const boundsFor = (particle) => {
-          const size = particle.size * particle.perspective * pulse / Math.sqrt(camera.zoom);
-          context.font = `${particle.featured ? 700 : 500} ${size}px Montserrat, sans-serif`;
-          const textWidth = context.measureText(particle.phrase).width;
-          const textHeight = size * 1.08;
-          const normalizedX = (particle.screenX - width / 2) / (scale * pulse);
-          const normalizedY = (centerY - particle.screenY) / (scale * pulse);
-          const halfWidth = textWidth / (2 * scale * pulse);
-          const halfHeight = textHeight / (2 * scale * pulse);
-          if (
-            !heartContains(normalizedX, normalizedY) ||
-            !heartContains(normalizedX - halfWidth, normalizedY - halfHeight) ||
-            !heartContains(normalizedX + halfWidth, normalizedY - halfHeight) ||
-            !heartContains(normalizedX - halfWidth, normalizedY + halfHeight) ||
-            !heartContains(normalizedX + halfWidth, normalizedY + halfHeight)
-          ) {
-            return null;
-          }
-          return {
-            left: particle.screenX - textWidth / 2 - 0.8,
-            right: particle.screenX + textWidth / 2 + 0.8,
-            top: particle.screenY - textHeight / 2 - 0.8,
-            bottom: particle.screenY + textHeight / 2 + 0.8
-          };
-        };
-        const cellKeys = (box) => {
-          const keys = [];
-          for (let x = Math.floor(box.left / cellSize); x <= Math.floor(box.right / cellSize); x += 1) {
-            for (let y = Math.floor(box.top / cellSize); y <= Math.floor(box.bottom / cellSize); y += 1) {
-              keys.push(`${x},${y}`);
+            // Delicate translucent central vein & subtle side ridges for realism
+            if (layerIdx >= 1) {
+              ctx.strokeStyle = layerIdx === 2
+                ? 'rgba(255, 248, 210, 0.34)'
+                : 'rgba(255, 224, 130, 0.22)';
+              ctx.lineWidth = Math.max(0.5, radius * 0.012);
+              ctx.beginPath();
+              ctx.moveTo(pStart + (pLen - pStart) * 0.06, 0);
+              ctx.quadraticCurveTo(pStart + (pLen - pStart) * 0.52, tipY * 0.35, pLen * 0.9, tipY * 0.88);
+              ctx.stroke();
             }
+
+            ctx.restore();
           }
-          return keys;
-        };
-        const collides = (box, keys) => keys.some((key) =>
-          (cells.get(key) || []).some((other) =>
-            box.left < other.right && box.right > other.left &&
-            box.top < other.bottom && box.bottom > other.top
-          )
-        );
-        const place = (particle) => {
-          const box = boundsFor(particle);
-          if (!box) return false;
-          const keys = cellKeys(box);
-          if (collides(box, keys)) return false;
-          particle.box = box;
-          selected.push(particle);
-          keys.forEach((key) => {
-            if (!cells.has(key)) cells.set(key, []);
-            cells.get(key).push(box);
-          });
-          return true;
         };
 
-        const featuredPlaced = [];
-        featuredPhrases.forEach((phrase) => {
-          const candidates = heartParticles
-            .filter((particle) => particle.featured && particle.phrase === phrase)
-            .sort((first, second) => second.rotatedZ - first.rotatedZ);
-          let choice = null;
-          let bestScore = -Infinity;
-          candidates.forEach((particle) => {
-            const box = boundsFor(particle);
-            if (!box || collides(box, cellKeys(box))) return;
-            const nearest = featuredPlaced.length
-              ? Math.min(...featuredPlaced.map((item) =>
-                Math.hypot(item.screenX - particle.screenX, item.screenY - particle.screenY)
-              ))
-              : 0;
-            const score = nearest + particle.centerWeight * 32 + particle.rotatedZ * 12;
-            if (score > bestScore) {
-              bestScore = score;
-              choice = particle;
-            }
-          });
-          if (choice && place(choice)) featuredPlaced.push(choice);
-        });
+        // 3 overlapping botanical petal layers
+        drawPetalRing(sf.petals, Math.PI / sf.petals * 1.1, 1.04, 0.17, 0);
+        drawPetalRing(sf.petals, Math.PI / sf.petals * 0.45, 0.97, 0.15, 1);
+        drawPetalRing(Math.floor(sf.petals * 0.8), 0, 0.85, 0.128, 2);
 
-        heartParticles
-          .filter((particle) => !particle.featured)
-          .sort((first, second) => second.rotatedZ - first.rotatedZ)
-          .forEach(place);
-        return selected.sort((first, second) => first.rotatedZ - second.rotatedZ);
-      }
+        // Soft drop shadow cast by petals meeting the disc
+        const discShadow = ctx.createRadialGradient(0, 0, centerR * 0.78, 0, 0, centerR * 1.22);
+        discShadow.addColorStop(0, 'rgba(20, 8, 2, 0.9)');
+        discShadow.addColorStop(0.65, 'rgba(42, 18, 6, 0.4)');
+        discShadow.addColorStop(1, 'rgba(42, 18, 6, 0)');
+        ctx.fillStyle = discShadow;
+        ctx.beginPath();
+        ctx.arc(0, 0, centerR * 1.22, 0, Math.PI * 2);
+        ctx.fill();
 
-      function drawHeart(time, scale, centerX, centerY) {
-        const seconds = time / 1000;
-        const pulse = reduceMotion ? 1 : 1 + 0.04 * Math.sin(seconds * 4.5);
-        const rotation = (reduceMotion ? 0 : time * 0.000012) + manualRotation;
-        const cosine = Math.cos(rotation);
-        const sine = Math.sin(rotation);
+        // Rich dark brown/espresso/amber center disc
+        const cGrad = ctx.createRadialGradient(-centerR * 0.16, -centerR * 0.16, centerR * 0.06, 0, 0, centerR);
+        cGrad.addColorStop(0, '#160903');
+        cGrad.addColorStop(0.4, '#361706');
+        cGrad.addColorStop(0.75, '#733810');
+        cGrad.addColorStop(0.92, '#4a2109');
+        cGrad.addColorStop(1, '#260f04');
+        ctx.fillStyle = cGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, centerR, 0, Math.PI * 2);
+        ctx.fill();
 
-        heartParticles.forEach((particle) => {
-          const xRot = particle.x * cosine + particle.z * sine;
-          particle.rotatedZ = -particle.x * sine + particle.z * cosine;
-          particle.perspective = 2.4 / (2.4 - particle.rotatedZ);
-          particle.screenX = centerX + xRot * scale * pulse * particle.perspective;
-          particle.screenY = centerY - particle.y * scale * pulse * particle.perspective;
-        });
-        heartParticles.sort((first, second) => first.rotatedZ - second.rotatedZ);
+        // True Fibonacci phyllotaxis seed florets
+        for (let i = 0; i < SEED_POINTS.length; i++) {
+          const sp = SEED_POINTS[i];
+          const sxp = sp.x * centerR * 0.94;
+          const syp = sp.y * centerR * 0.94;
+          const sRad = Math.max(0.75, sp.size * centerR);
 
-        traceHeart(centerX, centerY, scale, rotation, pulse);
-        const fill = context.createRadialGradient(
-          centerX - scale * 0.14, centerY - scale * 0.3, scale * 0.03,
-          centerX, centerY, scale * 1.08
-        );
-        fill.addColorStop(0, "rgba(255, 132, 190, 0.13)");
-        fill.addColorStop(0.65, "rgba(193, 52, 112, 0.1)");
-        fill.addColorStop(1, "rgba(91, 14, 50, 0.02)");
-        context.fillStyle = fill;
-        context.shadowColor = "rgba(248, 107, 176, 0.58)";
-        context.shadowBlur = 20;
-        context.fill();
-        context.shadowBlur = 0;
-        context.strokeStyle = "rgba(255, 190, 218, 0.48)";
-        context.lineWidth = 1;
-        context.stroke();
-
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        const readableWords = selectReadableWords(scale, pulse, centerY);
-        readableWords.forEach((particle, index) => {
-          const depth = Math.max(0, Math.min(1, (particle.rotatedZ + 0.42) / 0.84));
-          const size = particle.size * particle.perspective * pulse / Math.sqrt(camera.zoom);
-          context.globalAlpha = particle.featured ? 0.72 + depth * 0.2 : 0.3 + depth * 0.45;
-          context.font = `${particle.featured ? 600 : 500} ${size}px Montserrat, sans-serif`;
-          context.fillStyle = particle.color;
-          context.shadowColor = particle.featured ? "rgba(255, 213, 79, 0.5)" : particle.color;
-          context.shadowBlur = particle.featured ? 1.2 : 0;
-          context.fillText(particle.phrase, particle.screenX, particle.screenY);
-
-          if (!reduceMotion && index % 31 === 0) {
-            const shimmer = (Math.sin(time / 360 + index * 1.73) + 1) / 2;
-            if (shimmer > 0.9) {
-              drawFourPointStar(particle.screenX, particle.screenY, 2.5 + shimmer * 2, shimmer, "#fff4fa");
-            }
+          if (sp.pollen) {
+            ctx.fillStyle = 'rgba(255, 232, 140, 0.78)';
+          } else if (sp.rNorm < 0.35) {
+            ctx.fillStyle = 'rgba(22, 9, 3, 0.92)';
+          } else if (sp.rNorm < 0.74) {
+            ctx.fillStyle = (i % 2 === 0) ? 'rgba(138, 68, 22, 0.78)' : 'rgba(44, 18, 6, 0.85)';
+          } else {
+            ctx.fillStyle = (i % 3 === 0) ? 'rgba(218, 152, 48, 0.72)' : 'rgba(68, 30, 10, 0.82)';
           }
-        });
-        context.globalAlpha = 1;
-        context.shadowBlur = 0;
-      }
 
-      function drawScene(time) {
-        context.clearRect(0, 0, width, height);
-        if (width && height) {
-          const centerX = width / 2;
-          const centerY = height * 0.385;
-          const scale = heartScale;
-          context.save();
-          context.translate(centerX + camera.x, centerY + camera.y);
-          context.scale(camera.zoom, camera.zoom);
-          context.translate(-centerX, -centerY);
-          drawStems(time, scale, centerX, centerY);
-          drawHeart(time, scale, centerX, centerY);
-          flowers.forEach((flower, index) =>
-            drawSunflower(flower, index, time, scale, centerX, centerY)
-          );
-          context.restore();
+          ctx.beginPath();
+          ctx.arc(sxp, syp, sRad, 0, Math.PI * 2);
+          ctx.fill();
         }
-        window.requestAnimationFrame(drawScene);
+
+        ctx.restore();
       }
 
-      function clampCamera() {
-        camera.zoom = Math.max(1, Math.min(4, camera.zoom));
-        const maxX = width * (camera.zoom - 1) / 2;
-        const maxY = height * (camera.zoom - 1) / 2;
-        camera.x = Math.max(-maxX, Math.min(maxX, camera.x));
-        camera.y = Math.max(-maxY, Math.min(maxY, camera.y));
+      // ============================================================
+      // 8. INTERACTIVE CAMERA, TOUCH & MOUSE CONTROLS
+      // ============================================================
+      const view = {
+        rotY: 0,
+        rotX: 0.08,
+        velY: 0,
+        velX: 0,
+        zoom: 1.0,
+        targetZoom: 1.0,
+        panX: 0,
+        panY: 0
+      };
+
+      const MIN_ZOOM = 0.65;
+      const MAX_ZOOM = 2.6;
+      const MAX_ROT_Y = 0.55;
+      let swayDir = 1;
+      let isDragging = false;
+      let lastInteraction = 0;
+      let hasInteracted = false;
+      let activePointers = new Map();
+      let lastPinchDist = null;
+      let lastPinchMid = null;
+      let lastTapTime = 0;
+
+      function markInteracted() {
+        lastInteraction = performance.now();
+        if (!hasInteracted) {
+          hasInteracted = true;
+          hintPill.classList.add('hidden');
+        }
+        resetBtn.classList.add('visible');
       }
 
-      function zoomAt(x, y, factor) {
-        const nextZoom = Math.max(1, Math.min(4, camera.zoom * factor));
-        const currentZoom = camera.zoom;
-        camera.x = x - width / 2 - ((x - width / 2 - camera.x) / currentZoom) * nextZoom;
-        camera.y = y - height / 2 - ((y - height / 2 - camera.y) / currentZoom) * nextZoom;
-        camera.zoom = nextZoom;
-        clampCamera();
+      function resetView() {
+        view.rotY = 0;
+        view.rotX = 0.08;
+        view.velY = 0;
+        view.velX = 0;
+        view.targetZoom = 1.0;
+        view.panX = 0;
+        view.panY = 0;
+        resetBtn.classList.remove('visible');
       }
 
-      function pointerPosition(event) {
-        const bounds = canvas.getBoundingClientRect();
-        return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      }
+      resetBtn.addEventListener('click', resetView);
 
-      function beginPinch() {
-        const points = Array.from(activePointers.values());
-        if (points.length < 2) return;
-        const midpoint = {
-          x: (points[0].x + points[1].x) / 2,
-          y: (points[0].y + points[1].y) / 2
-        };
-        pinch = {
-          distance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
-          zoom: camera.zoom,
-          anchorX: (midpoint.x - width / 2 - camera.x) / camera.zoom + width / 2,
-          anchorY: (midpoint.y - height / 2 - camera.y) / camera.zoom + height / 2
-        };
-        drag = null;
-      }
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      function handlePointerDown(event) {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        const point = pointerPosition(event);
-        activePointers.set(event.pointerId, point);
-        canvas.setPointerCapture(event.pointerId);
+        // Double tap detection
+        const now = performance.now();
+        if (activePointers.size === 1 && now - lastTapTime < 280) {
+          resetView();
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
+        }
+
         if (activePointers.size === 1) {
-          drag = { id: event.pointerId, startX: point.x, startY: point.y, lastX: point.x, lastY: point.y, moved: false };
+          isDragging = true;
+          view.velX = 0;
+          view.velY = 0;
         } else if (activePointers.size === 2) {
-          beginPinch();
-          drag = { moved: true };
+          isDragging = false;
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          lastPinchMid = {
+            x: (pts[0].x + pts[1].x) * 0.5,
+            y: (pts[0].y + pts[1].y) * 0.5
+          };
         }
-      }
+        markInteracted();
+      });
 
-      function handlePointerMove(event) {
-        if (!activePointers.has(event.pointerId)) return;
-        const point = pointerPosition(event);
-        activePointers.set(event.pointerId, point);
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const prev = activePointers.get(e.pointerId);
+        const curr = { x: e.clientX, y: e.clientY };
+        activePointers.set(e.pointerId, curr);
 
-        if (activePointers.size >= 2 && pinch) {
-          const points = Array.from(activePointers.values());
-          const midpointX = (points[0].x + points[1].x) / 2;
-          const midpointY = (points[0].y + points[1].y) / 2;
-          const distance = Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y));
-          camera.zoom = Math.max(1, Math.min(4, pinch.zoom * distance / pinch.distance));
-          camera.x = midpointX - width / 2 - (pinch.anchorX - width / 2) * camera.zoom;
-          camera.y = midpointY - height / 2 - (pinch.anchorY - height / 2) * camera.zoom;
-          clampCamera();
-          return;
-        }
-
-        if (drag && activePointers.size === 1) {
-          const deltaX = point.x - drag.lastX;
-          const deltaY = point.y - drag.lastY;
-          if (Math.hypot(point.x - drag.startX, point.y - drag.startY) > 4) {
-            drag.moved = true;
+        if (activePointers.size === 1 && isDragging) {
+          const dx = curr.x - prev.x;
+          const dy = curr.y - prev.y;
+          if (view.zoom > 1.15) {
+            // Desplazar la escena (pan) cuando hay zoom activo
+            const maxPanX = width * 0.45 * (view.zoom - 0.8);
+            const maxPanY = height * 0.45 * (view.zoom - 0.8);
+            view.panX = Math.max(-maxPanX, Math.min(maxPanX, view.panX + dx));
+            view.panY = Math.max(-maxPanY, Math.min(maxPanY, view.panY + dy));
+          } else {
+            view.rotY = Math.max(-MAX_ROT_Y, Math.min(MAX_ROT_Y, view.rotY + dx * 0.0075));
+            view.rotX = Math.max(-0.85, Math.min(0.85, view.rotX + dy * 0.0065));
+            view.velY = dx * 0.0075;
+            view.velX = dy * 0.0065;
           }
-          if (drag.moved) {
-            manualRotation += deltaX * 0.008;
-            camera.y += deltaY;
-            clampCamera();
+          markInteracted();
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const mid = {
+            x: (pts[0].x + pts[1].x) * 0.5,
+            y: (pts[0].y + pts[1].y) * 0.5
+          };
+          if (lastPinchDist !== null && dist > 0) {
+            const scale = dist / lastPinchDist;
+            view.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.targetZoom * scale));
+            markInteracted();
           }
-          drag.lastX = point.x;
-          drag.lastY = point.y;
+          if (lastPinchMid !== null) {
+            const maxPanX = width * 0.45 * Math.max(0.4, view.zoom - 0.6);
+            const maxPanY = height * 0.45 * Math.max(0.4, view.zoom - 0.6);
+            view.panX = Math.max(-maxPanX, Math.min(maxPanX, view.panX + (mid.x - lastPinchMid.x)));
+            view.panY = Math.max(-maxPanY, Math.min(maxPanY, view.panY + (mid.y - lastPinchMid.y)));
+          }
+          lastPinchDist = dist;
+          lastPinchMid = mid;
         }
-      }
+      });
 
-      function handlePointerEnd(event) {
-        activePointers.delete(event.pointerId);
-        if (drag && drag.moved) suppressClickUntil = Date.now() + 700;
-        if (activePointers.size === 0) {
-          drag = null;
-          pinch = null;
-          return;
+      function onPointerEnd(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          lastPinchDist = null;
+          lastPinchMid = null;
         }
         if (activePointers.size === 1) {
-          const [id, point] = Array.from(activePointers.entries())[0];
-          pinch = null;
-          drag = { id, startX: point.x, startY: point.y, lastX: point.x, lastY: point.y, moved: true };
+          isDragging = true;
+          view.velX = 0;
+          view.velY = 0;
+        } else if (activePointers.size === 0) {
+          isDragging = false;
         }
       }
 
-      canvas.addEventListener("pointerdown", handlePointerDown);
-      canvas.addEventListener("pointermove", handlePointerMove);
-      canvas.addEventListener("pointerup", handlePointerEnd);
-      canvas.addEventListener("pointercancel", handlePointerEnd);
-      canvas.addEventListener("wheel", (event) => {
-        event.preventDefault();
-        const point = pointerPosition(event);
-        zoomAt(point.x, point.y, Math.exp(-event.deltaY * 0.001));
+      canvas.addEventListener('pointerup', onPointerEnd);
+      canvas.addEventListener('pointercancel', onPointerEnd);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 0.92 : 1.08;
+        view.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.targetZoom * factor));
+        markInteracted();
       }, { passive: false });
 
-      document.getElementById("zoom-in").addEventListener("click", () => {
-        zoomAt(width / 2, height * 0.385, 1.25);
-      });
-      document.getElementById("zoom-out").addEventListener("click", () => {
-        zoomAt(width / 2, height * 0.385, 0.8);
-      });
-      document.getElementById("zoom-reset").addEventListener("click", () => {
-        camera = { zoom: 1, x: 0, y: 0 };
-        manualRotation = 0;
-      });
+      // ============================================================
+      // 9. MAIN ANIMATION LOOP
+      // ============================================================
+      const startTime = performance.now();
 
-      function updateCountdown() {
-        const target = new Date(2026, 11, 26, 16, 0, 0, 0).getTime();
-        const remaining = Math.max(0, target - Date.now());
-        if (remaining === 0) {
-          document.getElementById("countdown").hidden = true;
-          document.getElementById("countdown-message").hidden = false;
-          window.clearInterval(countdownInterval);
-          return;
+      function render(now) {
+        const elapsed = (now - startTime) / 1000;
+        const introT = Math.min(1.0, elapsed / INTRO_DURATION);
+
+        // Smooth zoom & inertia
+        view.zoom += (view.targetZoom - view.zoom) * 0.14;
+        if (!isDragging) {
+          view.rotY = Math.max(-MAX_ROT_Y, Math.min(MAX_ROT_Y, view.rotY + view.velY));
+          view.rotX = Math.max(-0.85, Math.min(0.85, view.rotX + view.velX));
+          view.velY *= 0.92;
+          view.velX *= 0.92;
+
+          // Balanceo horizontal suave de ida y vuelta dentro de [-0.55, 0.55]
+          if (now - lastInteraction > 1400) {
+            view.rotY += 0.0022 * swayDir;
+            if (view.rotY >= MAX_ROT_Y) {
+              view.rotY = MAX_ROT_Y;
+              swayDir = -1;
+            } else if (view.rotY <= -MAX_ROT_Y) {
+              view.rotY = -MAX_ROT_Y;
+              swayDir = 1;
+            }
+          }
         }
 
-        const totalSeconds = Math.floor(remaining / 1000);
-        document.getElementById("days").textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, "0");
-        document.getElementById("hours").textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
-        document.getElementById("minutes").textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-        document.getElementById("seconds").textContent = String(totalSeconds % 60).padStart(2, "0");
+        // Clear with subtle transparency for crisp rendering
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft warm nebula glow behind heart
+        const minDim = Math.min(width, height);
+        const centerX = width * 0.5 + view.panX;
+        const centerY = height * 0.49 + view.panY;
+        const baseScale = minDim * (width < 600 ? 0.34 : 0.31) * view.zoom;
+
+        const heartGlow = ctx.createRadialGradient(
+          centerX, centerY, baseScale * 0.1,
+          centerX, centerY, baseScale * 1.45
+        );
+        heartGlow.addColorStop(0, 'rgba(180, 42, 82, 0.22)');
+        heartGlow.addColorStop(0.55, 'rgba(92, 16, 40, 0.09)');
+        heartGlow.addColorStop(1, 'rgba(7, 2, 4, 0)');
+        ctx.fillStyle = heartGlow;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, baseScale * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Background twinkling stars
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const twinkle = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase));
+          ctx.fillStyle = st.warm
+            ? `rgba(255, 242, 195, ${twinkle * 0.75})`
+            : `rgba(246, 239, 226, ${twinkle * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rotation matrices
+        const cosY = Math.cos(view.rotY);
+        const sinY = Math.sin(view.rotY);
+        const cosX = Math.cos(view.rotX);
+        const sinX = Math.sin(view.rotX);
+        const camDist = 3.6;
+
+        function project(x, y, z) {
+          // Rotate Y
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+          // Rotate X
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = y * sinX + z1 * cosX;
+
+          const perspective = camDist / (camDist - z2);
+          return {
+            sx: centerX + x1 * baseScale * perspective,
+            sy: centerY - y2 * baseScale * perspective,
+            z: z2,
+            scale: perspective
+          };
+        }
+
+        // Build draw queue for unified depth-sorted heart phrases
+        const drawList = [];
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          let x, y, z, grow;
+          if (introT >= 1.0) {
+            x = p.anchor.x;
+            y = p.anchor.y;
+            z = p.anchor.z;
+            grow = 1.0;
+          } else {
+            grow = easeOutCubic((introT - p.start) / FLIGHT);
+            const r = p.scatter.r + (p.cylinder.r - p.scatter.r) * grow;
+            y = p.scatter.y + (p.cylinder.y - p.scatter.y) * grow;
+            const a = p.scatter.a + (p.cylinder.a - p.scatter.a) * grow;
+            x = r * Math.cos(a);
+            z = r * Math.sin(a);
+          }
+
+          const proj = project(x, y, z);
+          drawList.push({ p, proj, grow });
+        }
+
+        // Sort back-to-front
+        drawList.sort((a, b) => a.proj.z - b.proj.z);
+
+        // Draw sunflower stems softly behind everything
+        const sfAlpha = easeOutCubic((elapsed - 0.35) / 1.4);
+        if (sfAlpha > 0.01) {
+          for (let i = 0; i < SUNFLOWER_CONFIG.length; i++) {
+            const sf = SUNFLOWER_CONFIG[i];
+            const sway = Math.sin(elapsed * 1.15 + sf.phase);
+            const sx = centerX + (sf.x + sway * 0.018) * baseScale;
+            const sy = centerY - (sf.y + sway * 0.012) * baseScale;
+            const rad = sf.size * baseScale;
+            drawStemAndLeaves(sf, sx, sy, rad, sway, sfAlpha);
+          }
+        }
+
+        // Draw back sunflowers behind the heart phrases
+        if (sfAlpha > 0.01) {
+          for (let i = 0; i < SUNFLOWER_CONFIG.length; i++) {
+            const sf = SUNFLOWER_CONFIG[i];
+            if (sf.z < 0) {
+              const sway = Math.sin(elapsed * 1.15 + sf.phase);
+              const sx = centerX + (sf.x + sway * 0.018) * baseScale;
+              const sy = centerY - (sf.y + sway * 0.012) * baseScale;
+              drawBabysBreath(sx, sy, sf.size * baseScale * 1.55, sf.tilt + (sf.x < 0 ? -2.3 : -0.85) + sway * 0.05, sfAlpha * 0.88);
+              drawSunflower(sf, sx, sy, sf.size * baseScale, sway, sfAlpha);
+            }
+          }
+        }
+
+        // Render heart phrases in crisp readable horizontal rows matching reference image
+        // Clip inside the 3D-projected heart silhouette once the flight-in finishes
+        ctx.save();
+        if (introT >= 0.98) {
+          ctx.beginPath();
+          for (let i = 0; i < heartOutline.length; i++) {
+            const hp = project(heartOutline[i].x * 1.02, heartOutline[i].y * 1.02, 0);
+            if (i === 0) ctx.moveTo(hp.sx, hp.sy);
+            else ctx.lineTo(hp.sx, hp.sy);
+          }
+          ctx.closePath();
+          ctx.clip();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < drawList.length; i++) {
+          const { p, proj, grow } = drawList[i];
+          const depthNorm = Math.max(0, Math.min(1, (proj.z + 0.45) / 0.9));
+          const twinkle = 0.90 + 0.10 * Math.sin(elapsed * 2.0 + p.twinklePhase);
+          const edgeBoost = p.isEdge ? 1.15 : 1.0;
+          const alpha = (0.48 + 0.52 * depthNorm) * grow * twinkle * edgeBoost;
+          if (alpha < 0.05) continue;
+
+          // Uniform, super-readable font size across every row so the heart silhouette stays razor sharp
+          const baseFont = Math.max(6.8, baseScale * 0.068);
+          const fontSize = Math.max(5.5, baseFont * proj.scale);
+
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, alpha);
+          const fontWeight = p.isHighlight ? '700' : '400';
+          ctx.font = `${fontWeight} ${fontSize.toFixed(1)}px "Montserrat", sans-serif`;
+
+          if (p.isHighlight) {
+            // shadowBlur únicamente en las frases destacadas en español para optimizar FPS y batería
+            ctx.shadowColor = 'rgba(255, 213, 79, 0.65)';
+            ctx.shadowBlur = 5 * proj.scale;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, proj.sx, proj.sy);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Draw foreground sunflowers embracing the lower sides and bottom
+        if (sfAlpha > 0.01) {
+          for (let i = 0; i < SUNFLOWER_CONFIG.length; i++) {
+            const sf = SUNFLOWER_CONFIG[i];
+            if (sf.z >= 0) {
+              const sway = Math.sin(elapsed * 1.15 + sf.phase);
+              const sx = centerX + (sf.x + sway * 0.018) * baseScale;
+              const sy = centerY - (sf.y + sway * 0.012) * baseScale;
+              drawSunflower(sf, sx, sy, sf.size * baseScale, sway, sfAlpha);
+            }
+          }
+        }
+
+        // 4-point diamond star glints across the heart and bouquet
+        for (let i = 0; i < glints.length; i++) {
+          const g = glints[i];
+          const pulse = Math.pow(0.5 + 0.5 * Math.sin(elapsed * g.speed + g.phase), 2.2);
+          if (pulse < 0.08) continue;
+          const gx = centerX + g.x * baseScale;
+          const gy = centerY - g.y * baseScale;
+          drawFourPointStar(gx, gy, g.size * (0.65 + 0.55 * pulse), pulse * 0.9, g.warm);
+        }
+
+        // Floating golden sunflower petals drifting gently
+        for (let i = 0; i < floatingPetals.length; i++) {
+          const fp = floatingPetals[i];
+          fp.y -= fp.vy * 0.016;
+          fp.x += Math.sin(elapsed * 0.9 + fp.phase) * 0.002 + fp.vx * 0.016;
+          fp.rot += fp.vRot * 0.016;
+          if (fp.y < -1.35) {
+            fp.y = 1.15;
+            fp.x = (Math.random() - 0.5) * 2.2;
+          }
+          const px = centerX + fp.x * baseScale;
+          const py = centerY - fp.y * baseScale;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(fp.rot);
+          const pGrad = ctx.createLinearGradient(-fp.size, 0, fp.size, 0);
+          pGrad.addColorStop(0, '#c85a00');
+          pGrad.addColorStop(0.5, '#ffae00');
+          pGrad.addColorStop(1, '#ffde42');
+          ctx.fillStyle = pGrad;
+          ctx.globalAlpha = 0.8;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, fp.size, fp.size * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawTouchSparks(now);
+        requestAnimationFrame(render);
       }
 
-      function burstAt(x, y) {
-        const count = 14;
-        for (let index = 0; index < count; index += 1) {
-          const spark = document.createElement("i");
-          const angle = Math.random() * Math.PI * 2;
-          const distance = 18 + Math.random() * 66;
-          spark.className = "spark";
-          spark.style.setProperty("--x", `${x}px`);
-          spark.style.setProperty("--y", `${y}px`);
-          spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
-          spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
-          spark.style.setProperty("--size", `${2 + Math.random() * 3}px`);
-          spark.style.setProperty("--duration", `${480 + Math.random() * 520}ms`);
-          spark.style.setProperty("--spark-color", Math.random() > 0.48 ? "#d4af37" : "#e8a0b4");
-          document.body.appendChild(spark);
-          spark.addEventListener("animationend", () => spark.remove(), { once: true });
-        }
-      }
-
-      document.addEventListener("touchstart", (event) => {
-        lastTouchTime = Date.now();
-        for (const touch of event.changedTouches) {
-          burstAt(touch.clientX, touch.clientY);
-        }
-      }, { passive: true });
-
-      document.addEventListener("click", (event) => {
-        if (Date.now() - lastTouchTime > 700 && Date.now() > suppressClickUntil) {
-          burstAt(event.clientX, event.clientY);
-        }
-      });
-
-      new ResizeObserver(resizeCanvas).observe(stage);
-      window.addEventListener("resize", resizeCanvas, { passive: true });
-      setupAmbient();
-      createHeartParticles();
-      createHeartBoundary();
-      createSunflowers();
-      resizeCanvas();
-      countdownInterval = window.setInterval(updateCountdown, 1000);
-      updateCountdown();
-      window.requestAnimationFrame(drawScene);
+      requestAnimationFrame(render);
     })();
   </script>
 </body>

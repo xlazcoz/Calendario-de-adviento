@@ -289,6 +289,11 @@ button {
   gap: clamp(0.55rem, 1.6vw, 0.95rem);
 }
 
+.grid.grid--finale {
+  display: flex;
+  justify-content: center;
+}
+
 @media (min-width: 540px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -529,6 +534,100 @@ button {
 
 .card--open:hover .card__orn {
   transform: rotate(-12deg) scale(1.08);
+}
+
+.card--day25 {
+  width: min(100%, 560px);
+  min-height: 220px;
+  aspect-ratio: 1.7 / 1;
+  border-color: rgba(236, 210, 155, 0.82);
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(201, 162, 92, 0.2), transparent 58%),
+    linear-gradient(155deg, rgba(124, 23, 52, 0.74), rgba(31, 3, 9, 0.9));
+  box-shadow:
+    0 20px 54px -24px rgba(0, 0, 0, 0.94),
+    inset 0 1px 0 rgba(236, 210, 155, 0.2),
+    0 0 34px -12px rgba(201, 162, 92, 0.42);
+  text-decoration: none;
+}
+
+.card--day25 .card__label {
+  color: rgba(236, 210, 155, 0.78);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+}
+
+.card--day25 .card__num {
+  color: var(--gold-light);
+  font-size: clamp(5rem, 16vw, 7.5rem);
+  text-shadow: 0 0 34px rgba(236, 210, 155, 0.38);
+}
+
+.card--day25 .card__status {
+  color: var(--cream);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+}
+
+.card--day25 .card__orn {
+  top: 1rem;
+  right: 1.1rem;
+  font-size: 1.2rem;
+  color: var(--gold-light);
+}
+
+.card--day25:hover {
+  border-color: var(--gold-light);
+  box-shadow:
+    0 24px 58px -24px rgba(0, 0, 0, 0.96),
+    inset 0 1px 0 rgba(236, 210, 155, 0.28),
+    0 0 42px -10px rgba(201, 162, 92, 0.58);
+}
+
+.card--day25-locked {
+  cursor: default;
+  border-color: rgba(201, 162, 92, 0.42);
+  filter: saturate(0.72);
+}
+
+.card--day25-locked:hover {
+  transform: none;
+  border-color: rgba(201, 162, 92, 0.55);
+  box-shadow:
+    0 20px 54px -24px rgba(0, 0, 0, 0.94),
+    inset 0 1px 0 rgba(236, 210, 155, 0.14),
+    0 0 28px -12px rgba(201, 162, 92, 0.28);
+}
+
+.card--day25-locked .card__status {
+  color: rgba(246, 239, 226, 0.66);
+}
+
+.day25-return {
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  margin: 1.5rem auto 0;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid rgba(201, 162, 92, 0.38);
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.day25-return:hover {
+  border-color: var(--gold-light);
+  background: rgba(201, 162, 92, 0.1);
+}
+
+.day25-return[hidden] {
+  display: none;
 }
 
 .card--unwrapped {
