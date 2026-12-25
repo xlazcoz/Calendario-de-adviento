@@ -181,14 +181,15 @@
     els.grid.innerHTML = "";
     const fragment = document.createDocumentFragment();
     const allDaysOpened = hasOpenedAllDays();
-    const showFinale = allDaysOpened && !isPreviousDaysView;
+    const finaleAvailable = allDaysOpened || isDay25Unlocked();
+    const showFinale = finaleAvailable && !isPreviousDaysView;
     els.grid.classList.toggle("grid--finale", showFinale);
     if (els.day25Previous) {
       els.day25Previous.hidden = !showFinale;
       els.day25Previous.href = "index.html?anteriores=1";
     }
     if (els.day25Return) {
-      els.day25Return.hidden = !(allDaysOpened && isPreviousDaysView);
+      els.day25Return.hidden = !(finaleAvailable && isPreviousDaysView);
       els.day25Return.href = "index.html";
       els.day25Return.textContent = "Volver a la casilla grande del Día 25";
     }
@@ -246,7 +247,7 @@
       date.getDate() + 1
     ).getTime();
     window.setTimeout(() => {
-      if (hasOpenedAllDays()) {
+      if (hasOpenedAllDays() || isDay25Unlocked()) {
         render();
         updateChrome();
       }
